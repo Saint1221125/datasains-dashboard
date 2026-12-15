@@ -17,7 +17,8 @@ import {
   Sparkles,
   Filter,
   Search,
-  SlidersHorizontal,
+  Menu,
+  X,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -78,7 +79,13 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 // Badge status signifikansi (p < 0,05)
-function SigBadge({ p, signLabel = "Signifikan", nonLabel = "Tidak Signifikan" }) {
+function SigBadge({ p, signLabel = "Signifikan", nonLabel = "Tidak Signifikan", na = false }) {
+  if (na)
+    return (
+      <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#cdc6df] bg-[#ebe7f3] px-2.5 py-0.5 text-xs font-medium text-slate-500">
+        Perlu ≥ 2 titik
+      </span>
+    );
   const sig = typeof p === "number" && p < 0.05;
   return (
     <span
@@ -149,7 +156,7 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const fileInputRef = useRef(null);
-  const [showFilters, setShowFilters] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const applyNewDataset = (parsedData, name) => {
     const normalized = normalizeRows(parsedData);
@@ -267,10 +274,9 @@ export default function DashboardPage() {
     return cleanRows.filter((r) => selectedGroups.includes(String(r[groupCol])));
   }, [cleanRows, groupCol, selectedGroups]);
 
-  const toggleGroup = (grp) => {
-    setSelectedGroups((prev) =>
-      prev.includes(grp) ? (prev.length > 1 ? prev.filter((g) => g !== grp) : prev) : [...prev, grp]
-    );
+  // Klik satu titik: hanya titik itu yang tampil. Klik lagi (atau "Semua") untuk kembali ke semua titik.
+  const selectOnly = (grp) => {
+    setSelectedGroups((prev) => (prev.length === 1 && prev[0] === grp ? allGroups : [grp]));
   };
 
   const summaryM1 = useMemo(
@@ -427,42 +433,48 @@ export default function DashboardPage() {
   const controls = (
     <div className="space-y-4">
       <div>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <Filter className="h-3.5 w-3.5 text-cyan-700" />
-            {groupCol || "Titik"}
-          </span>
-          <button
-            onClick={() => setSelectedGroups(allGroups)}
-            disabled={selectedGroups.length === allGroups.length}
-            className="cursor-pointer text-xs font-medium text-cyan-700 transition hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-40"
-          >
-            Pilih semua
-          </button>
+        <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <Filter className="h-3.5 w-3.5 text-cyan-700" />
+          {groupCol || "Titik"}
         </div>
         <div className="flex flex-wrap gap-2">
+          {(() => {
+            const allOn = selectedGroups.length === allGroups.length;
+            return (
+              <button
+                onClick={() => setSelectedGroups(allGroups)}
+                className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  allOn
+                    ? "border-cyan-500/40 bg-cyan-500/15 text-cyan-700"
+                    : "border-[#d5cfe4] bg-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                Semua
+              </button>
+            );
+          })()}
           {allGroups.map((grp, i) => {
-            const active = selectedGroups.includes(grp);
+            const active = selectedGroups.includes(grp) && selectedGroups.length < allGroups.length;
             const dotColor = CHART_COLORS[i % CHART_COLORS.length];
             return (
               <button
                 key={grp}
-                onClick={() => toggleGroup(grp)}
+                onClick={() => selectOnly(grp)}
                 className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                   active
                     ? "border-[#b9b0d0] bg-[#ddd7ea] text-slate-800"
                     : "border-[#d5cfe4] bg-transparent text-slate-500 hover:text-slate-700"
                 }`}
               >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: active ? dotColor : "#a8a2bd" }}
-                />
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: dotColor }} />
                 {grp}
               </button>
             );
           })}
         </div>
+        <p className="mt-2 text-[11px] leading-snug text-slate-500">
+          Klik satu titik untuk menampilkan hanya titik itu.
+        </p>
       </div>
 
       <label className="flex cursor-pointer select-none items-center gap-2 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-3 py-2 text-xs transition hover:border-[#b9b0d0]">
@@ -475,7 +487,7 @@ export default function DashboardPage() {
         <span className="text-slate-600">Auto-Clean Outlier &amp; NaN</span>
       </label>
 
-      <div className="grid grid-cols-2 gap-2 text-xs lg:grid-cols-1">
+      <div className="grid grid-cols-1 gap-2 text-xs">
         {[
           { label: "X", value: metric1Col, set: setMetric1Col },
           { label: "Y", value: metric2Col, set: setMetric2Col },
@@ -523,12 +535,23 @@ export default function DashboardPage() {
       />
 
       {/* Sidebar desktop */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-[#d5cfe4] lg:bg-[#efebf6] lg:p-5">
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col gap-6 overflow-y-auto border-r border-[#d5cfe4] bg-[#efebf6] p-5 shadow-xl transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:max-w-none lg:translate-x-0 lg:shadow-none ${
+          menuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
             <Activity className="h-4 w-4" />
           </div>
           <h1 className="text-lg font-semibold tracking-tight text-slate-800">DataSains</h1>
+          <button
+            onClick={() => setMenuOpen(false)}
+            aria-label="Tutup menu"
+            className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-[#ddd7ea] cursor-pointer lg:hidden"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
 
         <div className="space-y-2">
@@ -565,7 +588,10 @@ export default function DashboardPage() {
                   return (
                     <button
                       key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setMenuOpen(false);
+                      }}
                       className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition cursor-pointer ${
                         active
                           ? "bg-[#ddd7ea] text-slate-800"
@@ -585,55 +611,43 @@ export default function DashboardPage() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        {/* Header mobile */}
+        {menuOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-slate-900/30 lg:hidden"
+            onClick={() => setMenuOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Header HP */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#d5cfe4] bg-[#e6e2ef]/90 px-4 backdrop-blur-md lg:hidden">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
-              <Activity className="h-4 w-4" />
-            </div>
+            <button
+              onClick={() => setMenuOpen(true)}
+              aria-label="Buka menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#cdc6df] bg-[#ebe7f3] text-slate-600 cursor-pointer"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
             <h1 className="text-base font-semibold tracking-tight text-slate-800">DataSains</h1>
           </div>
           <div className="flex items-center gap-2">
             {hasData && (
-              <>
-                <button
-                  onClick={() => setShowFilters((v) => !v)}
-                  aria-expanded={showFilters}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition cursor-pointer ${
-                    showFilters
-                      ? "border-cyan-500/40 bg-cyan-500/15 text-cyan-700"
-                      : "border-[#cdc6df] bg-[#ebe7f3] text-slate-600"
-                  }`}
-                >
-                  <SlidersHorizontal className="h-4 w-4" />
-                  <span className="tabular-nums">
-                    {selectedGroups.length}/{allGroups.length}
-                  </span>
-                </button>
-                <button
-                  onClick={handleResetDashboard}
-                  title="Reset"
-                  aria-label="Reset"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#cdc6df] bg-[#ebe7f3] text-slate-500 cursor-pointer"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-              </>
+              <span className="rounded-full border border-[#cdc6df] bg-[#ebe7f3] px-2.5 py-1 text-xs font-medium text-slate-600">
+                {selectedGroups.length === allGroups.length
+                  ? "Semua titik"
+                  : selectedGroups.join(", ")}
+              </span>
             )}
             <button
               onClick={() => fileInputRef.current?.click()}
               aria-label="Upload File"
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/15 px-3 text-sm font-medium text-cyan-700 cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700 cursor-pointer"
             >
               <Upload className="h-4 w-4" />
-              <span className={hasData ? "sr-only" : ""}>Upload File</span>
             </button>
           </div>
         </header>
-
-        {hasData && showFilters && (
-          <div className="border-b border-[#d5cfe4] bg-[#efebf6] px-4 py-4 lg:hidden">{controls}</div>
-        )}
 
         {!hasData ? (
           <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-xl items-center px-4 sm:px-6 lg:min-h-screen">
@@ -659,7 +673,7 @@ export default function DashboardPage() {
             </div>
           </main>
         ) : (
-        <main className="mx-auto max-w-7xl space-y-4 px-4 pb-24 pt-4 sm:space-y-6 sm:px-6 sm:pt-6 lg:pb-10">
+        <main className="mx-auto max-w-7xl space-y-4 px-4 pb-10 pt-4 sm:space-y-6 sm:px-6 sm:pt-6 lg:pb-10">
           <section className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
             <div className="w-[72%] shrink-0 snap-start sm:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
@@ -888,7 +902,7 @@ export default function DashboardPage() {
                       <h2 className="text-base font-semibold text-slate-800">Rata-Rata per Kelompok</h2>
 <p className="mt-0.5 text-xs text-slate-500">Batang membandingkan rata-rata X dan Y antar kelompok.</p>
                     </div>
-                    <SigBadge p={anovaM1.pValue} />
+                    <SigBadge p={anovaM1.pValue} na={selectedGroups.length < 2} />
                   </div>
                   <div className="h-64 sm:h-80">
                     <ResponsiveContainer width="100%" height="100%">
@@ -1049,6 +1063,7 @@ export default function DashboardPage() {
                     <div><h3 className="font-semibold text-slate-800">4. One-Way ANOVA</h3><p className="mt-0.5 text-xs text-slate-500">Menguji apakah rata-rata X dan Y berbeda di antara semua kelompok.</p></div>
                     <SigBadge
                       p={Math.max(anovaM1.pValue, anovaM2.pValue)}
+                      na={selectedGroups.length < 2}
                       signLabel="H₀ Ditolak"
                       nonLabel="H₀ Gagal Ditolak"
                     />
@@ -1067,7 +1082,7 @@ export default function DashboardPage() {
                         <div className="mb-1 font-mono font-bold tabular-nums text-slate-800">
                           p {formatPValue(anovaM1.pValue)}
                         </div>
-                        <SigBadge p={anovaM1.pValue} />
+                        <SigBadge p={anovaM1.pValue} na={selectedGroups.length < 2} />
                       </div>
                     </div>
 
@@ -1083,7 +1098,7 @@ export default function DashboardPage() {
                         <div className="mb-1 font-mono font-bold tabular-nums text-slate-800">
                           p {formatPValue(anovaM2.pValue)}
                         </div>
-                        <SigBadge p={anovaM2.pValue} />
+                        <SigBadge p={anovaM2.pValue} na={selectedGroups.length < 2} />
                       </div>
                     </div>
                   </div>
@@ -1097,7 +1112,7 @@ export default function DashboardPage() {
                       <h3 className="font-semibold text-slate-800">
                         5. Chi-Square (χ²)
                       </h3>
-                      <SigBadge p={chiSquareResult.pValue} />
+                      <SigBadge p={chiSquareResult.pValue} na={selectedGroups.length < 2} />
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500">Menguji apakah ada hubungan antara kelompok dan kategori.</p>
                     <p className="font-mono text-xs tabular-nums text-slate-500">
@@ -1122,7 +1137,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                {chiSquareResult.rowKeys.length > 0 && (
+                {chiSquareResult.rowKeys.length > 0 && chiSquareResult.matrix.length > 0 && (
                   <div className="max-h-80 overflow-auto rounded-xl border border-[#d5cfe4]">
                     <table className="w-full text-xs text-left border-collapse">
                       <thead className="sticky top-0 z-10 bg-[#f3f0f8]">
@@ -1257,30 +1272,6 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Navigasi bawah (HP) */}
-      {hasData && (
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[#d5cfe4] bg-[#efebf6]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-          {navItems.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  window.scrollTo({ top: 0 });
-                }}
-                className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition cursor-pointer ${
-                  active ? "text-cyan-700" : "text-slate-500"
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </nav>
-      )}
     </div>
   );
 }
