@@ -1,4 +1,4 @@
-import { Poppins, Roboto_Mono } from "next/font/google";
+import { Poppins, Red_Hat_Mono } from "next/font/google";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -8,9 +8,9 @@ const poppins = Poppins({
   display: "swap",
 });
 
-const robotoMono = Roboto_Mono({
+const redHatMono = Red_Hat_Mono({
   subsets: ["latin"],
-  variable: "--font-roboto-mono",
+  variable: "--font-red-hat-mono",
   display: "swap",
 });
 
@@ -21,7 +21,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className={`${poppins.variable} ${robotoMono.variable}`}>
+    <html lang="id" className={`${poppins.variable} ${redHatMono.variable}`}>
       <body className="bg-[#e6e2ef] font-sans text-slate-800 antialiased selection:bg-violet-300/60 selection:text-slate-900">
         {children}
       </body>

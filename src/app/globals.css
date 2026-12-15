@@ -2,7 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-roboto-mono), ui-monospace, monospace;
+  --font-mono: var(--font-red-hat-mono), ui-monospace, monospace;
   --font-heading: var(--font-poppins), ui-sans-serif, sans-serif;
 }
 
