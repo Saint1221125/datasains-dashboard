@@ -16,6 +16,10 @@ import {
   CheckCircle2,
   Sparkles,
   Filter,
+  FileSpreadsheet,
+  Clock,
+  Tags,
+  Search,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -46,6 +50,51 @@ import {
 } from "./lib/stats";
 
 const CHART_COLORS = ["#06b6d4", "#10b981", "#8b5cf6", "#f59e0b", "#ec4899", "#3b82f6"];
+
+// Tooltip gelap seragam untuk seluruh grafik (2 angka di belakang koma)
+function CustomTooltip({ active, payload, label }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const fmt = (v) => (typeof v === "number" ? v.toFixed(2) : v);
+  const isScatter = payload[0]?.payload && "x" in payload[0].payload && "y" in payload[0].payload;
+  return (
+    <div className="rounded-xl border border-zinc-700 bg-zinc-900/95 px-3 py-2 text-xs shadow-xl backdrop-blur">
+      {!isScatter && label !== undefined && label !== "" && (
+        <div className="mb-1 font-semibold text-zinc-100">{label}</div>
+      )}
+      <div className="space-y-0.5">
+        {payload.map((p, i) => (
+          <div key={`${p.name}-${i}`} className="flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-1.5 text-zinc-300">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: p.color || p.fill || p.stroke }}
+              />
+              {p.name}
+            </span>
+            <span className="font-mono tabular-nums text-white">{fmt(p.value)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Badge status signifikansi (p < 0,05)
+function SigBadge({ p, signLabel = "Signifikan", nonLabel = "Tidak Signifikan" }) {
+  const sig = typeof p === "number" && p < 0.05;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+        sig
+          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+          : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+      }`}
+    >
+      {sig && <CheckCircle2 className="h-3.5 w-3.5" />}
+      {sig ? signLabel : nonLabel}
+    </span>
+  );
+}
 
 // Merapikan format tanggal & waktu bawaan Excel maupun CSV
 function normalizeRows(rows) {
@@ -327,12 +376,12 @@ export default function DashboardPage() {
     [filteredRows, groupCol, statusCol]
   );
 
-  const previewRows = useMemo(() => {
+  const { previewRows, matchedCount } = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     const list = q
       ? filteredRows.filter((r) => Object.values(r).some((v) => String(v).toLowerCase().includes(q)))
       : filteredRows;
-    return list.slice(0, 50);
+    return { previewRows: list.slice(0, 50), matchedCount: list.length };
   }, [filteredRows, searchQuery]);
 
   const hasData = rawRows.length > 0;
@@ -358,9 +407,13 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 sm:gap-3">
             {hasData ? (
               <>
-                <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-zinc-900 border border-zinc-800 text-zinc-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  {fileName}
+                <span
+                  title={fileName}
+                  className="hidden md:inline-flex max-w-[16rem] items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-300"
+                >
+                  <span className="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
+                  <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{fileName}</span>
                 </span>
 
                 <button
@@ -407,10 +460,10 @@ export default function DashboardPage() {
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`rounded-3xl border-2 border-dashed p-10 sm:p-14 text-center transition cursor-pointer ${
+            className={`rounded-3xl border-2 border-dashed p-10 sm:p-14 text-center transition-all duration-300 cursor-pointer ${
               isDragging
-                ? "border-cyan-400 bg-cyan-500/10"
-                : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900/80"
+                ? "border-cyan-400 bg-cyan-500/10 shadow-[0_0_48px_-8px_rgba(34,211,238,0.45)] scale-[1.01]"
+                : "border-zinc-800 bg-zinc-900/50 hover:border-cyan-500/50 hover:bg-zinc-900/80 hover:shadow-[0_0_40px_-12px_rgba(34,211,238,0.35)]"
             }`}
           >
             <div className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
@@ -443,10 +496,62 @@ export default function DashboardPage() {
               Atau seret dan lepas (drag &amp; drop) file dataset kamu ke dalam kotak ini
             </p>
           </div>
+
+          <ol className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              { n: 1, icon: Upload, title: "Unggah CSV/Excel", desc: "Seret atau pilih file dataset" },
+              {
+                n: 2,
+                icon: Sparkles,
+                title: "Pembersihan Otomatis & EDA",
+                desc: "Outlier & NaN dibersihkan, statistik deskriptif disusun",
+              },
+              {
+                n: 3,
+                icon: FlaskConical,
+                title: "Grafik & 5 Uji Statistik TOR",
+                desc: "Visualisasi interaktif dan interpretasi uji",
+              },
+            ].map((step) => {
+              const Icon = step.icon;
+              return (
+                <li
+                  key={step.n}
+                  className="flex items-start gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4 text-left"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-cyan-400/80">
+                      Langkah {step.n}
+                    </div>
+                    <div className="text-sm font-medium text-zinc-100">{step.title}</div>
+                    <div className="mt-0.5 text-xs leading-relaxed text-zinc-400">{step.desc}</div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="mt-6 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4">
+            <div className="mb-3 text-xs font-medium text-zinc-400">Format kolom yang didukung</div>
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs text-violet-300">
+                <Tags className="h-3.5 w-3.5" /> Kolom kelompok / titik (kategori)
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-300">
+                <Thermometer className="h-3.5 w-3.5" /> Variabel numerik (mis. suhu, kelembapan)
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs text-cyan-300">
+                <Clock className="h-3.5 w-3.5" /> Kolom waktu / jam
+              </span>
+            </div>
+          </div>
         </main>
       ) : (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-          <section className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <section className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 mr-1">
                 <Filter className="w-3.5 h-3.5 text-cyan-400" />
@@ -475,8 +580,8 @@ export default function DashboardPage() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs">
-              <label className="inline-flex items-center gap-2 cursor-pointer select-none bg-zinc-950 px-3 py-1.5 rounded-lg border border-zinc-800">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2 sm:gap-3 text-xs">
+              <label className="col-span-2 sm:col-auto inline-flex items-center gap-2 cursor-pointer select-none bg-zinc-950 px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-700 transition">
                 <input
                   type="checkbox"
                   checked={autoClean}
@@ -486,12 +591,12 @@ export default function DashboardPage() {
                 <span className="text-zinc-300">Auto-Clean Outlier &amp; NaN</span>
               </label>
 
-              <div className="flex items-center gap-1.5 bg-zinc-950 px-2.5 py-1.5 rounded-lg border border-zinc-800">
+              <div className="flex min-w-0 items-center gap-1.5 bg-zinc-950 px-2.5 py-1.5 rounded-lg border border-zinc-800 focus-within:border-cyan-500/60 transition">
                 <span className="text-zinc-500">Var X:</span>
                 <select
                   value={metric1Col}
                   onChange={(e) => setMetric1Col(e.target.value)}
-                  className="bg-transparent text-zinc-200 font-medium focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-zinc-200 font-medium focus:outline-none cursor-pointer"
                 >
                   {numericCols.map((c) => (
                     <option key={c} value={c} className="bg-zinc-900">
@@ -501,12 +606,12 @@ export default function DashboardPage() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-1.5 bg-zinc-950 px-2.5 py-1.5 rounded-lg border border-zinc-800">
+              <div className="flex min-w-0 items-center gap-1.5 bg-zinc-950 px-2.5 py-1.5 rounded-lg border border-zinc-800 focus-within:border-cyan-500/60 transition">
                 <span className="text-zinc-500">Var Y:</span>
                 <select
                   value={metric2Col}
                   onChange={(e) => setMetric2Col(e.target.value)}
-                  className="bg-transparent text-zinc-200 font-medium focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-zinc-200 font-medium focus:outline-none cursor-pointer"
                 >
                   {numericCols.map((c) => (
                     <option key={c} value={c} className="bg-zinc-900">
@@ -519,12 +624,14 @@ export default function DashboardPage() {
           </section>
 
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 space-y-2">
+            <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 border-t-2 border-t-emerald-500/60 space-y-2">
               <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
                 <span>TOTAL OBSERVASI BERSIH</span>
-                <Sparkles className="w-4 h-4 text-emerald-400" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10">
+                  <Sparkles className="w-4 h-4 text-emerald-400" />
+                </span>
               </div>
-              <div className="text-3xl font-bold text-white tracking-tight">
+              <div className="text-3xl font-bold text-white tracking-tight tabular-nums">
                 {filteredRows.length.toLocaleString("id-ID")}
               </div>
               <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -535,16 +642,18 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 space-y-2">
-              <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
+            <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 border-t-2 border-t-amber-500/60 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-zinc-400 text-xs font-medium">
                 <span className="truncate">RATA-RATA {metric1Col.toUpperCase()}</span>
-                <Thermometer className="w-4 h-4 text-amber-400" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10">
+                  <Thermometer className="w-4 h-4 text-amber-400" />
+                </span>
               </div>
-              <div className="text-3xl font-bold text-white tracking-tight">
+              <div className="text-3xl font-bold text-white tracking-tight tabular-nums">
                 {summaryM1.mean.toFixed(2)}
                 {metric1Col.toLowerCase().includes("suhu") ? " °C" : ""}
               </div>
-              <div className="flex items-center justify-between text-xs text-zinc-400">
+              <div className="flex items-center justify-between text-xs tabular-nums text-zinc-400">
                 <span>
                   Min: {summaryM1.min.toFixed(1)} | Maks: {summaryM1.max.toFixed(1)}
                 </span>
@@ -552,16 +661,18 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 space-y-2">
-              <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
+            <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 border-t-2 border-t-cyan-500/60 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-zinc-400 text-xs font-medium">
                 <span className="truncate">RATA-RATA {metric2Col.toUpperCase()}</span>
-                <Droplets className="w-4 h-4 text-cyan-400" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10">
+                  <Droplets className="w-4 h-4 text-cyan-400" />
+                </span>
               </div>
-              <div className="text-3xl font-bold text-white tracking-tight">
+              <div className="text-3xl font-bold text-white tracking-tight tabular-nums">
                 {summaryM2.mean.toFixed(2)}
                 {metric2Col.toLowerCase().includes("kelembap") ? "%" : ""}
               </div>
-              <div className="flex items-center justify-between text-xs text-zinc-400">
+              <div className="flex items-center justify-between text-xs tabular-nums text-zinc-400">
                 <span>
                   Min: {summaryM2.min.toFixed(1)} | Maks: {summaryM2.max.toFixed(1)}
                 </span>
@@ -569,16 +680,18 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 space-y-2">
+            <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 border-t-2 border-t-violet-500/60 space-y-2">
               <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
                 <span>KORELASI PEARSON (r)</span>
-                <TrendingUp className="w-4 h-4 text-violet-400" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-500/30 bg-violet-500/10">
+                  <TrendingUp className="w-4 h-4 text-violet-400" />
+                </span>
               </div>
-              <div className="text-3xl font-bold text-white tracking-tight">
+              <div className="text-3xl font-bold text-white tracking-tight tabular-nums">
                 {pearsonReg.r.toFixed(4)}
               </div>
-              <div className="flex items-center justify-between text-xs text-zinc-400">
-                <span>R² = {(pearsonReg.r2 * 100).toFixed(1)}%</span>
+              <div className="flex items-center justify-between text-xs tabular-nums text-zinc-400">
+                <span>R² ={(pearsonReg.r2 * 100).toFixed(1)}%</span>
                 <span className="px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/20">
                   {Math.abs(pearsonReg.r) >= 0.5 ? "Korelasi Kuat" : "Korelasi Sedang"}
                 </span>
@@ -625,19 +738,12 @@ export default function DashboardPage() {
                   </div>
                   <div className="h-80">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={hourlyM1.chartData}>
+                      <LineChart data={hourlyM1.chartData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
                         <XAxis dataKey="timeLabel" stroke="#a1a1aa" fontSize={11} />
                         <YAxis stroke="#a1a1aa" fontSize={11} domain={["auto", "auto"]} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#18181b",
-                            borderColor: "#3f3f46",
-                            borderRadius: "10px",
-                            fontSize: "12px",
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: "12px" }} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: "12px", paddingTop: 8 }} />
                         {hourlyM1.groups.map((grp, idx) => (
                           <Line
                             key={grp}
@@ -659,15 +765,22 @@ export default function DashboardPage() {
                     <h2 className="text-base font-semibold text-white">
                       Scatter Plot &amp; Regresi: {metric1Col} vs {metric2Col}
                     </h2>
-                    <p className="text-xs text-zinc-400">
-                      Persamaan: {metric2Col} = {pearsonReg.intercept.toFixed(2)}{" "}
-                      {pearsonReg.slope >= 0 ? "+" : "−"} {Math.abs(pearsonReg.slope).toFixed(2)} ×{" "}
-                      {metric1Col}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <code className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 font-mono text-xs tabular-nums text-cyan-300">
+                        ŷ = {pearsonReg.intercept.toFixed(2)} {pearsonReg.slope >= 0 ? "+" : "−"}{" "}
+                        {Math.abs(pearsonReg.slope).toFixed(2)}·x
+                      </code>
+                      <code className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 font-mono text-xs tabular-nums text-white">
+                        R² = {pearsonReg.r2.toFixed(4)}
+                      </code>
+                    </div>
+                    <p className="mt-1.5 text-xs text-zinc-500">
+                      x = {metric1Col} · ŷ = {metric2Col}
                     </p>
                   </div>
-                  <div className="h-80">
+                  <div className="h-96">
                     <ResponsiveContainer width="100%" height="100%">
-                      <ScatterChart>
+                      <ScatterChart margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
                         <XAxis
                           type="number"
@@ -686,15 +799,10 @@ export default function DashboardPage() {
                           domain={["auto", "auto"]}
                         />
                         <Tooltip
-                          cursor={{ strokeDasharray: "3 3" }}
-                          contentStyle={{
-                            backgroundColor: "#18181b",
-                            borderColor: "#3f3f46",
-                            borderRadius: "10px",
-                            fontSize: "12px",
-                          }}
+                          cursor={{ strokeDasharray: "3 3", stroke: "#52525b" }}
+                          content={<CustomTooltip />}
                         />
-                        <Legend wrapperStyle={{ fontSize: "11px" }} />
+                        <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: "11px", paddingTop: 8 }} />
                         {scatterByGroup.map((grpObj, idx) => (
                           <Scatter
                             key={grpObj.name}
@@ -730,19 +838,12 @@ export default function DashboardPage() {
                   </div>
                   <div className="h-72">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={hourlyM2.chartData}>
+                      <LineChart data={hourlyM2.chartData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
                         <XAxis dataKey="timeLabel" stroke="#a1a1aa" fontSize={11} />
                         <YAxis stroke="#a1a1aa" fontSize={11} domain={["auto", "auto"]} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#18181b",
-                            borderColor: "#3f3f46",
-                            borderRadius: "10px",
-                            fontSize: "12px",
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: "12px" }} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: "12px", paddingTop: 8 }} />
                         {hourlyM2.groups.map((grp, idx) => (
                           <Line
                             key={grp}
@@ -769,25 +870,16 @@ export default function DashboardPage() {
                         {anovaM2.f.toFixed(2)} (p {formatPValue(anovaM1.pValue)})
                       </p>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      Signifikan
-                    </span>
+                    <SigBadge p={anovaM1.pValue} />
                   </div>
                   <div className="h-72">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={groupComparisonData}>
+                      <BarChart data={groupComparisonData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
                         <XAxis dataKey="group" stroke="#a1a1aa" fontSize={11} />
                         <YAxis stroke="#a1a1aa" fontSize={11} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#18181b",
-                            borderColor: "#3f3f46",
-                            borderRadius: "10px",
-                            fontSize: "12px",
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: "12px" }} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: "12px", paddingTop: 8 }} />
                         <Bar
                           dataKey="mean1"
                           name={`Mean ${metric1Col}`}
@@ -836,9 +928,7 @@ export default function DashboardPage() {
                           Statistik D = {normM1.d.toFixed(4)} | p-value {formatPValue(normM1.pValue)}
                         </div>
                       </div>
-                      <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">
-                        {normM1.isNormal ? "Normal" : "Tidak Normal"}
-                      </span>
+                      <SigBadge p={normM1.pValue} signLabel="Tidak Normal" nonLabel="Normal" />
                     </div>
 
                     <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between">
@@ -848,9 +938,7 @@ export default function DashboardPage() {
                           Statistik D = {normM2.d.toFixed(4)} | p-value {formatPValue(normM2.pValue)}
                         </div>
                       </div>
-                      <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">
-                        {normM2.isNormal ? "Normal" : "Tidak Normal"}
-                      </span>
+                      <SigBadge p={normM2.pValue} signLabel="Tidak Normal" nonLabel="Normal" />
                     </div>
                   </div>
                   <p className="text-xs text-zinc-400 leading-relaxed">
@@ -864,9 +952,7 @@ export default function DashboardPage() {
                     <h3 className="font-semibold text-white">
                       2. Korelasi Pearson &amp; Regresi Linear
                     </h3>
-                    <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Signifikan
-                    </span>
+                    <SigBadge p={pearsonReg.pValue} />
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
@@ -896,17 +982,7 @@ export default function DashboardPage() {
                 <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-white">3. Independent t-Test (Welch)</h3>
-                    {tTestResult && (
-                      <span
-                        className={`inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full border ${
-                          tTestResult.pValue < 0.05
-                            ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                            : "bg-zinc-800 text-zinc-400 border-zinc-700"
-                        }`}
-                      >
-                        {tTestResult.pValue < 0.05 ? "Signifikan" : "Tidak Signifikan"}
-                      </span>
-                    )}
+                    {tTestResult && <SigBadge p={tTestResult.pValue} />}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
@@ -959,9 +1035,11 @@ export default function DashboardPage() {
                 <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-white">4. One-Way ANOVA (Antar Semua Kelompok)</h3>
-                    <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> H₀ Ditolak
-                    </span>
+                    <SigBadge
+                      p={Math.max(anovaM1.pValue, anovaM2.pValue)}
+                      signLabel="H₀ Ditolak"
+                      nonLabel="H₀ Gagal Ditolak"
+                    />
                   </div>
 
                   <div className="space-y-2 text-xs">
@@ -974,10 +1052,10 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-bold text-emerald-400">
+                        <div className="mb-1 font-mono font-bold tabular-nums text-white">
                           p {formatPValue(anovaM1.pValue)}
                         </div>
-                        <div className="text-zinc-500">Signifikan</div>
+                        <SigBadge p={anovaM1.pValue} />
                       </div>
                     </div>
 
@@ -990,10 +1068,10 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-bold text-emerald-400">
+                        <div className="mb-1 font-mono font-bold tabular-nums text-white">
                           p {formatPValue(anovaM2.pValue)}
                         </div>
-                        <div className="text-zinc-500">Signifikan</div>
+                        <SigBadge p={anovaM2.pValue} />
                       </div>
                     </div>
                   </div>
@@ -1003,12 +1081,15 @@ export default function DashboardPage() {
               <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-semibold text-white">
-                      5. Uji Chi-Square (χ²) — Hubungan Kelompok &amp; Kategori Status
-                    </h3>
-                    <p className="text-xs text-zinc-400">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-semibold text-white">
+                        5. Uji Chi-Square (χ²) — Hubungan Kelompok &amp; Kategori Status
+                      </h3>
+                      <SigBadge p={chiSquareResult.pValue} />
+                    </div>
+                    <p className="font-mono text-xs tabular-nums text-zinc-400">
                       χ² = {chiSquareResult.chi2.toFixed(4)} | df = {chiSquareResult.dof} | p-value{" "}
-                      {formatPValue(chiSquareResult.pValue)} (Signifikan)
+                      {formatPValue(chiSquareResult.pValue)}
                     </p>
                   </div>
 
@@ -1029,9 +1110,9 @@ export default function DashboardPage() {
                 </div>
 
                 {chiSquareResult.rowKeys.length > 0 && (
-                  <div className="overflow-x-auto">
+                  <div className="max-h-80 overflow-auto rounded-xl border border-zinc-800">
                     <table className="w-full text-xs text-left border-collapse">
-                      <thead>
+                      <thead className="sticky top-0 z-10 bg-zinc-900">
                         <tr className="border-b border-zinc-800 text-zinc-400">
                           <th className="py-2.5 px-3 font-medium">{groupCol}</th>
                           {chiSquareResult.colKeys.map((ck) => (
@@ -1066,9 +1147,9 @@ export default function DashboardPage() {
                 <h3 className="font-semibold text-white">
                   Ringkasan Statistik Deskriptif (EDA) per {groupCol || "Kelompok"}
                 </h3>
-                <div className="overflow-x-auto">
+                <div className="max-h-96 overflow-auto rounded-xl border border-zinc-800">
                   <table className="w-full text-xs text-left border-collapse">
-                    <thead>
+                    <thead className="sticky top-0 z-10 bg-zinc-900">
                       <tr className="border-b border-zinc-800 text-zinc-400">
                         <th className="py-2.5 px-3">Kelompok / Titik</th>
                         <th className="py-2.5 px-3 text-right">Jumlah (N)</th>
@@ -1110,22 +1191,28 @@ export default function DashboardPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-white">Pratinjau Data Bersih (50 Baris Awal)</h3>
-                    <p className="text-xs text-zinc-400">
-                      Menampilkan sampel dari total {filteredRows.length.toLocaleString("id-ID")} baris
+                    <p className="text-xs tabular-nums text-zinc-400">
+                      {searchQuery.trim()
+                        ? `Ditemukan ${matchedCount.toLocaleString("id-ID")} baris cocok dari ${filteredRows.length.toLocaleString("id-ID")} baris`
+                        : `Menampilkan sampel dari total ${filteredRows.length.toLocaleString("id-ID")} baris`}
+                      {matchedCount > 50 && ` (menampilkan ${previewRows.length} baris pertama)`}
                     </p>
                   </div>
-                  <input
-                    type="text"
-                    placeholder="Cari waktu, titik, atau status..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-cyan-500 w-64"
-                  />
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+                    <input
+                      type="text"
+                      placeholder="Cari waktu, titik, atau status..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full sm:w-72 rounded-lg border border-zinc-800 bg-zinc-950 py-1.5 pl-8 pr-3 text-xs text-zinc-200 transition focus:border-cyan-500 focus:outline-none"
+                    />
+                  </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="max-h-[28rem] overflow-auto rounded-xl border border-zinc-800">
                   <table className="w-full text-xs text-left border-collapse">
-                    <thead>
+                    <thead className="sticky top-0 z-10 bg-zinc-900">
                       <tr className="border-b border-zinc-800 text-zinc-400">
                         {previewRows[0] &&
                           Object.keys(previewRows[0]).map((col) => (
