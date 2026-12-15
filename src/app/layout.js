@@ -1,22 +1,22 @@
-import { Fraunces, Figtree, IBM_Plex_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const figtree = Figtree({
+const instrument = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-figtree",
+  variable: "--font-instrument",
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
+const dmMono = DM_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+  weight: ["400", "500"],
+  variable: "--font-dm-mono",
   display: "swap",
 });
 
@@ -27,7 +27,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className={`${fraunces.variable} ${figtree.variable} ${plexMono.variable}`}>
+    <html lang="id" className={`${bricolage.variable} ${instrument.variable} ${dmMono.variable}`}>
       <body className="bg-[#e6e2ef] font-sans text-slate-800 antialiased selection:bg-violet-300/60 selection:text-slate-900">
         {children}
       </body>
