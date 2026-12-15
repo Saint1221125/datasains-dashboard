@@ -17,6 +17,7 @@ import {
   Sparkles,
   Filter,
   Search,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -148,6 +149,7 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const fileInputRef = useRef(null);
+  const [showFilters, setShowFilters] = useState(false);
 
   const applyNewDataset = (parsedData, name) => {
     const normalized = normalizeRows(parsedData);
@@ -416,151 +418,250 @@ export default function DashboardPage() {
 
   const hasData = rawRows.length > 0;
 
+  const navItems = [
+    { id: "visualisasi", label: "Visualisasi", icon: BarChart3 },
+    { id: "statistik", label: "Uji Statistik", icon: FlaskConical },
+    { id: "dataset", label: "Tabel Data", icon: Table2 },
+  ];
+
+  const controls = (
+    <div className="space-y-4">
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <Filter className="h-3.5 w-3.5 text-cyan-700" />
+            {groupCol || "Titik"}
+          </span>
+          <button
+            onClick={() => setSelectedGroups(allGroups)}
+            disabled={selectedGroups.length === allGroups.length}
+            className="cursor-pointer text-xs font-medium text-cyan-700 transition hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-40"
+          >
+            Pilih semua
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {allGroups.map((grp, i) => {
+            const active = selectedGroups.includes(grp);
+            const dotColor = CHART_COLORS[i % CHART_COLORS.length];
+            return (
+              <button
+                key={grp}
+                onClick={() => toggleGroup(grp)}
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  active
+                    ? "border-[#b9b0d0] bg-[#ddd7ea] text-slate-800"
+                    : "border-[#d5cfe4] bg-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: active ? dotColor : "#a8a2bd" }}
+                />
+                {grp}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <label className="flex cursor-pointer select-none items-center gap-2 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-3 py-2 text-xs transition hover:border-[#b9b0d0]">
+        <input
+          type="checkbox"
+          checked={autoClean}
+          onChange={(e) => setAutoClean(e.target.checked)}
+          className="rounded accent-cyan-500"
+        />
+        <span className="text-slate-600">Auto-Clean Outlier &amp; NaN</span>
+      </label>
+
+      <div className="grid grid-cols-2 gap-2 text-xs lg:grid-cols-1">
+        {[
+          { label: "X", value: metric1Col, set: setMetric1Col },
+          { label: "Y", value: metric2Col, set: setMetric2Col },
+        ].map((v) => (
+          <div
+            key={v.label}
+            className="flex min-w-0 items-center gap-1.5 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-2.5 py-2 transition focus-within:border-cyan-500/50"
+          >
+            <span className="font-semibold text-slate-500">{v.label}</span>
+            <select
+              value={v.value}
+              onChange={(e) => v.set(e.target.value)}
+              className="min-w-0 flex-1 cursor-pointer bg-transparent font-medium text-slate-700 focus:outline-none"
+            >
+              {numericCols.map((c) => (
+                <option key={c} value={c} className="bg-[#f3f0f8]">
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const uploadBtn = (cls) => (
+    <button
+      onClick={() => fileInputRef.current?.click()}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/15 font-medium text-cyan-700 transition hover:bg-cyan-500/25 cursor-pointer ${cls}`}
+    >
+      <Upload className="h-4 w-4" />
+      <span>Upload File</span>
+    </button>
+  );
+
   return (
-    <div className="min-h-screen bg-[#e6e2ef] text-slate-800 pb-16">
-      <header className="sticky top-0 z-30 h-14 border-b border-[#d5cfe4] bg-[#e6e2ef]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
+    <div className="min-h-screen bg-[#e6e2ef] text-slate-800 lg:flex">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv,.xlsx,.xls"
+        onChange={handleFileUpload}
+        className="hidden"
+      />
+
+      {/* Sidebar desktop */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-[#d5cfe4] lg:bg-[#efebf6] lg:p-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
+            <Activity className="h-4 w-4" />
+          </div>
+          <h1 className="text-lg font-semibold tracking-tight text-slate-800">DataSains</h1>
+        </div>
+
+        <div className="space-y-2">
+          {uploadBtn("h-10 w-full text-sm")}
+          {hasData && (
+            <div className="flex items-center gap-2">
+              <span
+                title={fileName}
+                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-700"
+              >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                <span className="truncate">{fileName}</span>
+              </span>
+              <button
+                onClick={handleResetDashboard}
+                title="Reset"
+                aria-label="Reset"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#cdc6df] bg-[#ebe7f3] text-slate-500 transition hover:bg-[#ddd7ea] hover:text-slate-800 cursor-pointer"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {hasData && (
+          <>
+            <nav>
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Buka</div>
+              <div className="space-y-1">
+                {navItems.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition cursor-pointer ${
+                        active
+                          ? "bg-[#ddd7ea] text-slate-800"
+                          : "text-slate-500 hover:bg-[#e6e1f0] hover:text-slate-800"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+            {controls}
+          </>
+        )}
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        {/* Header mobile */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#d5cfe4] bg-[#e6e2ef]/90 px-4 backdrop-blur-md lg:hidden">
+          <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
               <Activity className="h-4 w-4" />
             </div>
             <h1 className="text-base font-semibold tracking-tight text-slate-800">DataSains</h1>
           </div>
-
           <div className="flex items-center gap-2">
             {hasData && (
               <>
-                <span
-                  title={fileName}
-                  className="hidden max-w-[16rem] items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-flex"
+                <button
+                  onClick={() => setShowFilters((v) => !v)}
+                  aria-expanded={showFilters}
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition cursor-pointer ${
+                    showFilters
+                      ? "border-cyan-500/40 bg-cyan-500/15 text-cyan-700"
+                      : "border-[#cdc6df] bg-[#ebe7f3] text-slate-600"
+                  }`}
                 >
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                  <span className="truncate">{fileName}</span>
-                </span>
+                  <SlidersHorizontal className="h-4 w-4" />
+                  <span className="tabular-nums">
+                    {selectedGroups.length}/{allGroups.length}
+                  </span>
+                </button>
                 <button
                   onClick={handleResetDashboard}
                   title="Reset"
                   aria-label="Reset"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#cdc6df] bg-[#ebe7f3] text-slate-500 transition hover:bg-[#ddd7ea] hover:text-slate-800 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#cdc6df] bg-[#ebe7f3] text-slate-500 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
               </>
             )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv,.xlsx,.xls"
-              onChange={handleFileUpload}
-              className="hidden"
-            />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700 hover:bg-cyan-500/25 px-3.5 text-sm font-medium transition cursor-pointer"
+              aria-label="Upload File"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/15 px-3 text-sm font-medium text-cyan-700 cursor-pointer"
             >
               <Upload className="h-4 w-4" />
-              Upload File
+              <span className={hasData ? "sr-only" : ""}>Upload File</span>
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {!hasData ? (
-        <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-xl items-center px-6">
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`w-full cursor-pointer rounded-2xl border border-dashed p-12 text-center transition-all duration-300 ${
-              isDragging
-                ? "border-cyan-600/60 bg-cyan-500/10"
-                : "border-[#cdc6df] bg-[#f3f0f8] hover:border-cyan-500/40 "
-            }`}
-          >
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
-              <Upload className="h-7 w-7" />
-            </div>
-            <h2 className="mb-1.5 text-xl font-semibold text-slate-800">Unggah Dataset CSV / Excel</h2>
-            <p className="text-sm text-slate-500">Seret file ke sini, atau klik untuk memilih.</p>
-          </div>
-        </main>
-      ) : (
-        <main className="mx-auto max-w-7xl space-y-4 px-4 pt-4 sm:space-y-6 sm:px-6 sm:pt-6">
-          <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-[#d5cfe4] bg-[#f3f0f8] px-4 py-3 sm:px-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Filter className="h-3.5 w-3.5 text-cyan-700" />
-              {allGroups.map((grp, i) => {
-                const active = selectedGroups.includes(grp);
-                const dotColor = CHART_COLORS[i % CHART_COLORS.length];
-                return (
-                  <button
-                    key={grp}
-                    onClick={() => toggleGroup(grp)}
-                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer ${
-                      active
-                        ? "border-[#b9b0d0] bg-[#ddd7ea] text-slate-800"
-                        : "border-[#d5cfe4] bg-transparent text-slate-500 hover:text-slate-700"
-                    }`}
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: active ? dotColor : "#a8a2bd" }}
-                    />
-                    {grp}
-                  </button>
-                );
-              })}
-            </div>
+        {hasData && showFilters && (
+          <div className="border-b border-[#d5cfe4] bg-[#efebf6] px-4 py-4 lg:hidden">{controls}</div>
+        )}
 
-            <div className="flex w-full flex-wrap items-center gap-2 text-xs sm:ml-auto sm:w-auto">
-              <label className="inline-flex cursor-pointer select-none items-center gap-2 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-3 py-1.5 transition hover:border-[#b9b0d0]">
-                <input
-                  type="checkbox"
-                  checked={autoClean}
-                  onChange={(e) => setAutoClean(e.target.checked)}
-                  className="rounded accent-cyan-500"
-                />
-                <span className="text-slate-600">Auto-Clean</span>
-              </label>
-
-              <div className="flex items-center gap-1.5 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-2.5 py-1.5 transition focus-within:border-cyan-500/50">
-                <span className="text-slate-500">X</span>
-                <select
-                  value={metric1Col}
-                  onChange={(e) => setMetric1Col(e.target.value)}
-                  className="cursor-pointer bg-transparent font-medium text-slate-700 focus:outline-none"
-                >
-                  {numericCols.map((c) => (
-                    <option key={c} value={c} className="bg-[#f3f0f8]">
-                      {c}
-                    </option>
-                  ))}
-                </select>
+        {!hasData ? (
+          <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-xl items-center px-4 sm:px-6 lg:min-h-screen">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              className={`w-full cursor-pointer rounded-2xl border border-dashed p-10 text-center transition-all duration-300 sm:p-12 ${
+                isDragging
+                  ? "border-cyan-600/60 bg-cyan-500/10"
+                  : "border-[#cdc6df] bg-[#f3f0f8] hover:border-cyan-500/40"
+              }`}
+            >
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
+                <Upload className="h-7 w-7" />
               </div>
-
-              <div className="flex items-center gap-1.5 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-2.5 py-1.5 transition focus-within:border-cyan-500/50">
-                <span className="text-slate-500">Y</span>
-                <select
-                  value={metric2Col}
-                  onChange={(e) => setMetric2Col(e.target.value)}
-                  className="cursor-pointer bg-transparent font-medium text-slate-700 focus:outline-none"
-                >
-                  {numericCols.map((c) => (
-                    <option key={c} value={c} className="bg-[#f3f0f8]">
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <h2 className="mb-1.5 text-xl font-semibold text-slate-800">Unggah Dataset CSV / Excel</h2>
+              <p className="text-sm text-slate-500">Seret file ke sini, atau klik untuk memilih.</p>
             </div>
-          </section>
-
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+          </main>
+        ) : (
+        <main className="mx-auto max-w-7xl space-y-4 px-4 pb-24 pt-4 sm:space-y-6 sm:px-6 sm:pt-6 lg:pb-10">
+          <section className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+            <div className="w-[72%] shrink-0 snap-start sm:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <span>TOTAL OBSERVASI BERSIH</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10">
@@ -578,7 +679,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+            <div className="w-[72%] shrink-0 snap-start sm:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between gap-2 text-slate-500 text-xs font-medium">
                 <span className="min-w-0 break-all sm:truncate">RATA-RATA {metric1Col.toUpperCase()}</span>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10">
@@ -597,7 +698,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+            <div className="w-[72%] shrink-0 snap-start sm:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between gap-2 text-slate-500 text-xs font-medium">
                 <span className="min-w-0 break-all sm:truncate">RATA-RATA {metric2Col.toUpperCase()}</span>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10">
@@ -616,7 +717,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+            <div className="w-[72%] shrink-0 snap-start sm:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <span>KORELASI PEARSON (r)</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-500/30 bg-violet-500/10">
@@ -627,7 +728,7 @@ export default function DashboardPage() {
                 {pearsonReg.r.toFixed(4)}
               </div>
               <div className="flex flex-col items-start gap-1 text-xs tabular-nums text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-                <span>R² ={(pearsonReg.r2 * 100).toFixed(1)}%</span>
+                <span>R² = {(pearsonReg.r2 * 100).toFixed(1)}%</span>
                 <span className="px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-700 border border-violet-500/20">
                   {Math.abs(pearsonReg.r) >= 0.5 ? "Korelasi Kuat" : "Korelasi Sedang"}
                 </span>
@@ -635,35 +736,11 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <div className="grid grid-cols-3 gap-1 border-b border-[#d5cfe4] pb-px sm:flex sm:items-center sm:gap-2">
-            {[
-              { id: "visualisasi", label: "Visualisasi", icon: BarChart3 },
-              { id: "statistik", label: "Uji Statistik", icon: FlaskConical },
-              { id: "dataset", label: "Tabel Data", icon: Table2 },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-medium border-b-2 sm:gap-2 sm:px-4 sm:text-sm transition whitespace-nowrap cursor-pointer ${
-                    active
-                      ? "border-cyan-400 text-cyan-700"
-                      : "border-transparent text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
           {activeTab === "visualisasi" && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
+            <div className="space-y-3 sm:space-y-6">
+              <p className="text-center text-xs text-slate-500 lg:hidden">Geser ke samping untuk melihat yang lain ›</p>
+              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+                <div className="w-[88%] shrink-0 snap-center lg:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
                     <h2 className="text-base font-semibold text-slate-800">
                       Tren {metric1Col} per Jam
@@ -700,7 +777,7 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
+                <div className="w-[88%] shrink-0 snap-center lg:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
                     <h2 className="text-base font-semibold text-slate-800">
                       Regresi {metric1Col} vs {metric2Col}
@@ -768,10 +845,8 @@ export default function DashboardPage() {
                     </p>
                   )}
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
+                <div className="w-[88%] shrink-0 snap-center lg:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
                     <h2 className="text-base font-semibold text-slate-800">
                       Tren {metric2Col} per Jam
@@ -807,7 +882,7 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
+                <div className="w-[88%] shrink-0 snap-center lg:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4 flex items-start justify-between gap-2">
                     <div>
                       <h2 className="text-base font-semibold text-slate-800">Rata-Rata per Kelompok</h2>
@@ -851,9 +926,10 @@ export default function DashboardPage() {
           )}
 
           {activeTab === "statistik" && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+            <div className="space-y-3 sm:space-y-6">
+              <p className="text-center text-xs text-slate-500 lg:hidden">Geser ke samping untuk melihat yang lain ›</p>
+              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+                <div className="w-[88%] shrink-0 snap-center lg:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><h3 className="font-semibold text-slate-800">1. Normalitas (Kolmogorov-Smirnov)</h3><p className="mt-0.5 text-xs text-slate-500">Menguji apakah data berdistribusi normal. p &lt; 0,05 berarti tidak normal.</p></div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#ddd7ea] text-slate-600">
@@ -883,7 +959,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+                <div className="w-[88%] shrink-0 snap-center lg:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><h3 className="font-semibold text-slate-800">
                       2. Korelasi Pearson &amp; Regresi
@@ -915,7 +991,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+                <div className="w-[88%] shrink-0 snap-center lg:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><h3 className="font-semibold text-slate-800">3. Welch t-Test</h3><p className="mt-0.5 text-xs text-slate-500">Membandingkan rata-rata X pada dua kelompok yang dipilih.</p></div>
                     {tTestResult && <SigBadge p={tTestResult.pValue} />}
@@ -968,7 +1044,7 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+                <div className="w-[88%] shrink-0 snap-center lg:w-auto p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><h3 className="font-semibold text-slate-800">4. One-Way ANOVA</h3><p className="mt-0.5 text-xs text-slate-500">Menguji apakah rata-rata X dan Y berbeda di antara semua kelompok.</p></div>
                     <SigBadge
@@ -1014,7 +1090,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-2 p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-4">
+              <div className="w-[88%] shrink-0 snap-center lg:w-auto lg:col-span-2 p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -1178,6 +1254,32 @@ export default function DashboardPage() {
             </div>
           )}
         </main>
+        )}
+      </div>
+
+      {/* Navigasi bawah (HP) */}
+      {hasData && (
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[#d5cfe4] bg-[#efebf6]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+          {navItems.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  window.scrollTo({ top: 0 });
+                }}
+                className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition cursor-pointer ${
+                  active ? "text-cyan-700" : "text-slate-500"
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
       )}
     </div>
   );
