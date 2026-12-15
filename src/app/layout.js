@@ -7,8 +7,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className="dark">
-      <body className="bg-zinc-950 text-zinc-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+    <html lang="id">
+      <body className="bg-violet-50 text-slate-700 antialiased selection:bg-violet-200 selection:text-violet-900">
         {children}
       </body>
     </html>
