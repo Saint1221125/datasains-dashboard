@@ -350,7 +350,7 @@ export default function DashboardPage() {
                 DataSains Dashboard
               </h1>
               <p className="text-xs text-zinc-400 hidden sm:block">
-                Platform Eksplorasi Data & Analisis Statistik Interaktif
+                Platform Eksplorasi Data &amp; Analisis Statistik Interaktif
               </p>
             </div>
           </div>
