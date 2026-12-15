@@ -46,7 +46,7 @@ import {
   formatPValue,
 } from "./lib/stats";
 
-const CHART_COLORS = ["#38bdf8", "#34d399", "#a78bfa", "#fbbf24", "#f472b6", "#60a5fa"];
+const CHART_COLORS = ["#5aa9e6", "#52b788", "#9d83e0", "#e9a23b", "#e07aa5", "#6c8ae4"];
 
 // Tooltip gelap seragam untuk seluruh grafik (2 angka di belakang koma)
 function CustomTooltip({ active, payload, label }) {
@@ -54,21 +54,21 @@ function CustomTooltip({ active, payload, label }) {
   const fmt = (v) => (typeof v === "number" ? v.toFixed(2) : v);
   const isScatter = payload[0]?.payload && "x" in payload[0].payload && "y" in payload[0].payload;
   return (
-    <div className="rounded-xl border border-white/10 bg-[#0d1117]/95 px-3 py-2 text-xs shadow-xl backdrop-blur">
+    <div className="rounded-xl border border-[#cdc6df] bg-[#f3f0f8]/95 px-3 py-2 text-xs shadow-xl backdrop-blur">
       {!isScatter && label !== undefined && label !== "" && (
-        <div className="mb-1 font-semibold text-slate-100">{label}</div>
+        <div className="mb-1 font-semibold text-slate-800">{label}</div>
       )}
       <div className="space-y-0.5">
         {payload.map((p, i) => (
           <div key={`${p.name}-${i}`} className="flex items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <span className="inline-flex items-center gap-1.5 text-slate-600">
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: p.color || p.fill || p.stroke }}
               />
               {p.name}
             </span>
-            <span className="font-mono tabular-nums text-slate-100">{fmt(p.value)}</span>
+            <span className="font-mono tabular-nums text-slate-800">{fmt(p.value)}</span>
           </div>
         ))}
       </div>
@@ -83,8 +83,8 @@ function SigBadge({ p, signLabel = "Signifikan", nonLabel = "Tidak Signifikan" }
     <span
       className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${
         sig
-          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-          : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
+          : "border-amber-500/30 bg-amber-500/10 text-amber-700"
       }`}
     >
       {sig && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -384,14 +384,14 @@ export default function DashboardPage() {
   const hasData = rawRows.length > 0;
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 pb-16">
-      <header className="sticky top-0 z-30 h-14 border-b border-white/[0.06] bg-[#07090e]/85 backdrop-blur-md">
+    <div className="min-h-screen bg-[#e6e2ef] text-slate-800 pb-16">
+      <header className="sticky top-0 z-30 h-14 border-b border-[#d5cfe4] bg-[#e6e2ef]/90 backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-300">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
               <Activity className="h-4 w-4" />
             </div>
-            <h1 className="text-base font-semibold tracking-tight text-slate-100">DataSains</h1>
+            <h1 className="text-base font-semibold tracking-tight text-slate-800">DataSains</h1>
           </div>
 
           <div className="flex items-center gap-2">
@@ -399,7 +399,7 @@ export default function DashboardPage() {
               <>
                 <span
                   title={fileName}
-                  className="hidden max-w-[16rem] items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 sm:inline-flex"
+                  className="hidden max-w-[16rem] items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-flex"
                 >
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                   <span className="truncate">{fileName}</span>
@@ -408,7 +408,7 @@ export default function DashboardPage() {
                   onClick={handleResetDashboard}
                   title="Reset"
                   aria-label="Reset"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-400 transition hover:bg-white/[0.08] hover:text-slate-200 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#cdc6df] bg-[#ebe7f3] text-slate-500 transition hover:bg-[#ddd7ea] hover:text-slate-800 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -423,7 +423,7 @@ export default function DashboardPage() {
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25 px-3.5 text-sm font-medium transition cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700 hover:bg-cyan-500/25 px-3.5 text-sm font-medium transition cursor-pointer"
             >
               <Upload className="h-4 w-4" />
               Upload File
@@ -442,24 +442,24 @@ export default function DashboardPage() {
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`w-full cursor-pointer rounded-3xl border border-dashed p-12 text-center transition-all duration-300 ${
+            className={`w-full cursor-pointer rounded-2xl border border-dashed p-12 text-center transition-all duration-300 ${
               isDragging
-                ? "border-cyan-400/70 bg-cyan-500/10 shadow-[0_0_48px_-10px_rgba(34,211,238,0.4)]"
-                : "border-white/10 bg-[#0d1117]/90 hover:border-cyan-500/40 hover:shadow-[0_0_40px_-14px_rgba(34,211,238,0.35)]"
+                ? "border-cyan-600/60 bg-cyan-500/10"
+                : "border-[#cdc6df] bg-[#f3f0f8] hover:border-cyan-500/40 "
             }`}
           >
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-500/30 bg-cyan-500/15 text-cyan-300">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
               <Upload className="h-7 w-7" />
             </div>
-            <h2 className="mb-1.5 text-xl font-semibold text-slate-100">Unggah Dataset CSV / Excel</h2>
-            <p className="text-sm text-slate-400">Seret file ke sini, atau klik untuk memilih.</p>
+            <h2 className="mb-1.5 text-xl font-semibold text-slate-800">Unggah Dataset CSV / Excel</h2>
+            <p className="text-sm text-slate-500">Seret file ke sini, atau klik untuk memilih.</p>
           </div>
         </main>
       ) : (
         <main className="mx-auto max-w-7xl space-y-6 px-6 pt-6">
-          <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-white/[0.06] bg-[#0d1117]/90 px-5 py-3">
+          <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-[#d5cfe4] bg-[#f3f0f8] px-5 py-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Filter className="h-3.5 w-3.5 text-cyan-400" />
+              <Filter className="h-3.5 w-3.5 text-cyan-700" />
               {allGroups.map((grp, i) => {
                 const active = selectedGroups.includes(grp);
                 const dotColor = CHART_COLORS[i % CHART_COLORS.length];
@@ -469,13 +469,13 @@ export default function DashboardPage() {
                     onClick={() => toggleGroup(grp)}
                     className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer ${
                       active
-                        ? "border-white/20 bg-white/[0.08] text-slate-100"
-                        : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                        ? "border-[#b9b0d0] bg-[#ddd7ea] text-slate-800"
+                        : "border-[#d5cfe4] bg-transparent text-slate-500 hover:text-slate-700"
                     }`}
                   >
                     <span
                       className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: active ? dotColor : "#475569" }}
+                      style={{ backgroundColor: active ? dotColor : "#a8a2bd" }}
                     />
                     {grp}
                   </button>
@@ -484,40 +484,40 @@ export default function DashboardPage() {
             </div>
 
             <div className="ml-auto flex flex-wrap items-center gap-2 text-xs">
-              <label className="inline-flex cursor-pointer select-none items-center gap-2 rounded-lg border border-white/[0.06] bg-black/25 px-3 py-1.5 transition hover:border-white/15">
+              <label className="inline-flex cursor-pointer select-none items-center gap-2 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-3 py-1.5 transition hover:border-[#b9b0d0]">
                 <input
                   type="checkbox"
                   checked={autoClean}
                   onChange={(e) => setAutoClean(e.target.checked)}
                   className="rounded accent-cyan-500"
                 />
-                <span className="text-slate-300">Auto-Clean</span>
+                <span className="text-slate-600">Auto-Clean</span>
               </label>
 
-              <div className="flex items-center gap-1.5 rounded-lg border border-white/[0.06] bg-black/25 px-2.5 py-1.5 transition focus-within:border-cyan-500/50">
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-2.5 py-1.5 transition focus-within:border-cyan-500/50">
                 <span className="text-slate-500">X</span>
                 <select
                   value={metric1Col}
                   onChange={(e) => setMetric1Col(e.target.value)}
-                  className="cursor-pointer bg-transparent font-medium text-slate-200 focus:outline-none"
+                  className="cursor-pointer bg-transparent font-medium text-slate-700 focus:outline-none"
                 >
                   {numericCols.map((c) => (
-                    <option key={c} value={c} className="bg-[#0d1117]">
+                    <option key={c} value={c} className="bg-[#f3f0f8]">
                       {c}
                     </option>
                   ))}
                 </select>
               </div>
 
-              <div className="flex items-center gap-1.5 rounded-lg border border-white/[0.06] bg-black/25 px-2.5 py-1.5 transition focus-within:border-cyan-500/50">
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-2.5 py-1.5 transition focus-within:border-cyan-500/50">
                 <span className="text-slate-500">Y</span>
                 <select
                   value={metric2Col}
                   onChange={(e) => setMetric2Col(e.target.value)}
-                  className="cursor-pointer bg-transparent font-medium text-slate-200 focus:outline-none"
+                  className="cursor-pointer bg-transparent font-medium text-slate-700 focus:outline-none"
                 >
                   {numericCols.map((c) => (
-                    <option key={c} value={c} className="bg-[#0d1117]">
+                    <option key={c} value={c} className="bg-[#f3f0f8]">
                       {c}
                     </option>
                   ))}
@@ -527,82 +527,82 @@ export default function DashboardPage() {
           </section>
 
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] border-t-2 border-t-emerald-500/60 space-y-2">
-              <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
+            <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+              <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <span>TOTAL OBSERVASI BERSIH</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10">
-                  <Sparkles className="w-4 h-4 text-emerald-400" />
+                  <Sparkles className="w-4 h-4 text-emerald-700" />
                 </span>
               </div>
-              <div className="font-mono text-3xl font-bold text-slate-100 tracking-tight tabular-nums">
+              <div className="font-mono text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
                 {filteredRows.length.toLocaleString("id-ID")}
               </div>
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>Dari {rawRows.length.toLocaleString("id-ID")} baris mentah</span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
                   {selectedGroups.length} Kelompok
                 </span>
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] border-t-2 border-t-amber-500/60 space-y-2">
-              <div className="flex items-center justify-between gap-2 text-slate-400 text-xs font-medium">
+            <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+              <div className="flex items-center justify-between gap-2 text-slate-500 text-xs font-medium">
                 <span className="truncate">RATA-RATA {metric1Col.toUpperCase()}</span>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10">
                   <Thermometer className="w-4 h-4 text-amber-400" />
                 </span>
               </div>
-              <div className="font-mono text-3xl font-bold text-slate-100 tracking-tight tabular-nums">
+              <div className="font-mono text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
                 {summaryM1.mean.toFixed(2)}
                 {metric1Col.toLowerCase().includes("suhu") ? " °C" : ""}
               </div>
-              <div className="flex items-center justify-between text-xs tabular-nums text-slate-400">
+              <div className="flex items-center justify-between text-xs tabular-nums text-slate-500">
                 <span>
                   Min: {summaryM1.min.toFixed(1)} | Maks: {summaryM1.max.toFixed(1)}
                 </span>
-                <span className="text-slate-300">SD: {summaryM1.sd.toFixed(2)}</span>
+                <span className="text-slate-600">SD: {summaryM1.sd.toFixed(2)}</span>
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] border-t-2 border-t-cyan-500/60 space-y-2">
-              <div className="flex items-center justify-between gap-2 text-slate-400 text-xs font-medium">
+            <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+              <div className="flex items-center justify-between gap-2 text-slate-500 text-xs font-medium">
                 <span className="truncate">RATA-RATA {metric2Col.toUpperCase()}</span>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10">
-                  <Droplets className="w-4 h-4 text-cyan-400" />
+                  <Droplets className="w-4 h-4 text-cyan-700" />
                 </span>
               </div>
-              <div className="font-mono text-3xl font-bold text-slate-100 tracking-tight tabular-nums">
+              <div className="font-mono text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
                 {summaryM2.mean.toFixed(2)}
                 {metric2Col.toLowerCase().includes("kelembap") ? "%" : ""}
               </div>
-              <div className="flex items-center justify-between text-xs tabular-nums text-slate-400">
+              <div className="flex items-center justify-between text-xs tabular-nums text-slate-500">
                 <span>
                   Min: {summaryM2.min.toFixed(1)} | Maks: {summaryM2.max.toFixed(1)}
                 </span>
-                <span className="text-slate-300">SD: {summaryM2.sd.toFixed(2)}</span>
+                <span className="text-slate-600">SD: {summaryM2.sd.toFixed(2)}</span>
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] border-t-2 border-t-violet-500/60 space-y-2">
-              <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
+            <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+              <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <span>KORELASI PEARSON (r)</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-500/30 bg-violet-500/10">
-                  <TrendingUp className="w-4 h-4 text-violet-400" />
+                  <TrendingUp className="w-4 h-4 text-violet-700" />
                 </span>
               </div>
-              <div className="font-mono text-3xl font-bold text-slate-100 tracking-tight tabular-nums">
+              <div className="font-mono text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
                 {pearsonReg.r.toFixed(4)}
               </div>
-              <div className="flex items-center justify-between text-xs tabular-nums text-slate-400">
+              <div className="flex items-center justify-between text-xs tabular-nums text-slate-500">
                 <span>R² ={(pearsonReg.r2 * 100).toFixed(1)}%</span>
-                <span className="px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/20">
+                <span className="px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-700 border border-violet-500/20">
                   {Math.abs(pearsonReg.r) >= 0.5 ? "Korelasi Kuat" : "Korelasi Sedang"}
                 </span>
               </div>
             </div>
           </section>
 
-          <div className="flex items-center gap-2 border-b border-white/[0.06] pb-px overflow-x-auto">
+          <div className="flex items-center gap-2 border-b border-[#d5cfe4] pb-px overflow-x-auto">
             {[
               { id: "visualisasi", label: "Visualisasi", icon: BarChart3 },
               { id: "statistik", label: "Uji Statistik", icon: FlaskConical },
@@ -616,8 +616,8 @@ export default function DashboardPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap cursor-pointer ${
                     active
-                      ? "border-cyan-400 text-cyan-400"
-                      : "border-transparent text-slate-400 hover:text-slate-200"
+                      ? "border-cyan-400 text-cyan-700"
+                      : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -630,18 +630,19 @@ export default function DashboardPage() {
           {activeTab === "visualisasi" && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06]">
+                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
-                    <h2 className="text-base font-semibold text-slate-100">
+                    <h2 className="text-base font-semibold text-slate-800">
                       Tren {metric1Col} per Jam
                     </h2>
+<p className="mt-0.5 text-xs text-slate-500">Rata-rata tiap jam per kelompok, untuk melihat pola harian.</p>
                   </div>
                   <div className="h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={hourlyM1.chartData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                        <XAxis dataKey="timeLabel" stroke="#94a3b8" fontSize={11} />
-                        <YAxis stroke="#94a3b8" fontSize={11} domain={["auto", "auto"]} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#d5cfe4" />
+                        <XAxis dataKey="timeLabel" stroke="#64748b" fontSize={11} />
+                        <YAxis stroke="#64748b" fontSize={11} domain={["auto", "auto"]} />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: "12px", paddingTop: 8 }} />
                         {hourlyM1.groups.map((grp, idx) => (
@@ -660,17 +661,18 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06]">
+                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
-                    <h2 className="text-base font-semibold text-slate-100">
+                    <h2 className="text-base font-semibold text-slate-800">
                       Regresi {metric1Col} vs {metric2Col}
                     </h2>
+<p className="mt-0.5 text-xs text-slate-500">Satu titik = satu observasi. Garis menunjukkan arah hubungan X dan Y.</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <code className="rounded-lg border border-white/[0.06] bg-black/25 px-2.5 py-1 font-mono text-xs tabular-nums text-cyan-300">
+                      <code className="rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-2.5 py-1 font-mono text-xs tabular-nums text-cyan-700">
                         ŷ = {pearsonReg.intercept.toFixed(2)} {pearsonReg.slope >= 0 ? "+" : "−"}{" "}
                         {Math.abs(pearsonReg.slope).toFixed(2)}·x
                       </code>
-                      <code className="rounded-lg border border-white/[0.06] bg-black/25 px-2.5 py-1 font-mono text-xs tabular-nums text-slate-100">
+                      <code className="rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-2.5 py-1 font-mono text-xs tabular-nums text-slate-800">
                         R² = {pearsonReg.r2.toFixed(4)}
                       </code>
                     </div>
@@ -678,12 +680,12 @@ export default function DashboardPage() {
                   <div className="h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <ScatterChart margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#d5cfe4" />
                         <XAxis
                           type="number"
                           dataKey="x"
                           name={metric1Col}
-                          stroke="#94a3b8"
+                          stroke="#64748b"
                           fontSize={11}
                           domain={["auto", "auto"]}
                         />
@@ -691,12 +693,12 @@ export default function DashboardPage() {
                           type="number"
                           dataKey="y"
                           name={metric2Col}
-                          stroke="#94a3b8"
+                          stroke="#64748b"
                           fontSize={11}
                           domain={["auto", "auto"]}
                         />
                         <Tooltip
-                          cursor={{ strokeDasharray: "3 3", stroke: "#475569" }}
+                          cursor={{ strokeDasharray: "3 3", stroke: "#a8a2bd" }}
                           content={<CustomTooltip />}
                         />
                         <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: "11px", paddingTop: 8 }} />
@@ -713,7 +715,7 @@ export default function DashboardPage() {
                           <Scatter
                             name="Garis Regresi"
                             data={regressionLine}
-                            line={{ stroke: "#f8fafc", strokeWidth: 2.5 }}
+                            line={{ stroke: "#334155", strokeWidth: 2.5 }}
                             shape={() => null}
                           />
                         )}
@@ -724,18 +726,19 @@ export default function DashboardPage() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06]">
+                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
-                    <h2 className="text-base font-semibold text-slate-100">
+                    <h2 className="text-base font-semibold text-slate-800">
                       Tren {metric2Col} per Jam
                     </h2>
+<p className="mt-0.5 text-xs text-slate-500">Rata-rata tiap jam per kelompok, untuk melihat pola harian.</p>
                   </div>
                   <div className="h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={hourlyM2.chartData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                        <XAxis dataKey="timeLabel" stroke="#94a3b8" fontSize={11} />
-                        <YAxis stroke="#94a3b8" fontSize={11} domain={["auto", "auto"]} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#d5cfe4" />
+                        <XAxis dataKey="timeLabel" stroke="#64748b" fontSize={11} />
+                        <YAxis stroke="#64748b" fontSize={11} domain={["auto", "auto"]} />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: "12px", paddingTop: 8 }} />
                         {hourlyM2.groups.map((grp, idx) => (
@@ -753,31 +756,32 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06]">
+                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4 flex items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-base font-semibold text-slate-100">Rata-Rata per Kelompok</h2>
+                      <h2 className="text-base font-semibold text-slate-800">Rata-Rata per Kelompok</h2>
+<p className="mt-0.5 text-xs text-slate-500">Batang membandingkan rata-rata X dan Y antar kelompok.</p>
                     </div>
                     <SigBadge p={anovaM1.pValue} />
                   </div>
                   <div className="h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={groupComparisonData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                        <XAxis dataKey="group" stroke="#94a3b8" fontSize={11} />
-                        <YAxis stroke="#94a3b8" fontSize={11} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#d5cfe4" />
+                        <XAxis dataKey="group" stroke="#64748b" fontSize={11} />
+                        <YAxis stroke="#64748b" fontSize={11} />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: "12px", paddingTop: 8 }} />
                         <Bar
                           dataKey="mean1"
                           name={`Mean ${metric1Col}`}
-                          fill="#fbbf24"
+                          fill="#e9a23b"
                           radius={[6, 6, 0, 0]}
                         />
                         <Bar
                           dataKey="mean2"
                           name={`Mean ${metric2Col}`}
-                          fill="#38bdf8"
+                          fill="#5aa9e6"
                           radius={[6, 6, 0, 0]}
                         />
                         <ReferenceLine y={summaryM1.mean} stroke="#f59e0b" strokeDasharray="3 3" />
@@ -792,28 +796,28 @@ export default function DashboardPage() {
           {activeTab === "statistik" && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] space-y-3">
+                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-slate-100">1. Normalitas (Kolmogorov-Smirnov)</h3>
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/[0.06] text-slate-300">
+                    <div><h3 className="font-semibold text-slate-800">1. Normalitas (Kolmogorov-Smirnov)</h3><p className="mt-0.5 text-xs text-slate-500">Menguji apakah data berdistribusi normal. p &lt; 0,05 berarti tidak normal.</p></div>
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#ddd7ea] text-slate-600">
                       α = 0,05
                     </span>
                   </div>
                   <div className="space-y-2 text-sm">
-                    <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06] flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4] flex items-center justify-between">
                       <div>
-                        <div className="font-medium text-slate-200">{metric1Col}</div>
-                        <div className="text-xs text-slate-400">
+                        <div className="font-medium text-slate-700">{metric1Col}</div>
+                        <div className="text-xs text-slate-500">
                           Statistik D = {normM1.d.toFixed(4)} | p-value {formatPValue(normM1.pValue)}
                         </div>
                       </div>
                       <SigBadge p={normM1.pValue} signLabel="Tidak Normal" nonLabel="Normal" />
                     </div>
 
-                    <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06] flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4] flex items-center justify-between">
                       <div>
-                        <div className="font-medium text-slate-200">{metric2Col}</div>
-                        <div className="text-xs text-slate-400">
+                        <div className="font-medium text-slate-700">{metric2Col}</div>
+                        <div className="text-xs text-slate-500">
                           Statistik D = {normM2.d.toFixed(4)} | p-value {formatPValue(normM2.pValue)}
                         </div>
                       </div>
@@ -822,41 +826,41 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] space-y-3">
+                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-slate-100">
+                    <div><h3 className="font-semibold text-slate-800">
                       2. Korelasi Pearson &amp; Regresi
-                    </h3>
+                    </h3><p className="mt-0.5 text-xs text-slate-500">Mengukur kekuatan hubungan linear X dan Y, dari −1 sampai 1.</p></div>
                     <SigBadge p={pearsonReg.pValue} />
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06]">
-                      <div className="text-xs text-slate-400">Koefisien r</div>
-                      <div className="text-lg font-bold text-cyan-400">{pearsonReg.r.toFixed(4)}</div>
+                    <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4]">
+                      <div className="text-xs text-slate-500">Koefisien r</div>
+                      <div className="text-lg font-bold text-cyan-700">{pearsonReg.r.toFixed(4)}</div>
                     </div>
-                    <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06]">
-                      <div className="text-xs text-slate-400">Determinasi R²</div>
-                      <div className="text-lg font-bold text-slate-100">
+                    <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4]">
+                      <div className="text-xs text-slate-500">Determinasi R²</div>
+                      <div className="text-lg font-bold text-slate-800">
                         {(pearsonReg.r2 * 100).toFixed(2)}%
                       </div>
                     </div>
-                    <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06]">
-                      <div className="text-xs text-slate-400">p-value</div>
-                      <div className="text-lg font-bold text-emerald-400">
+                    <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4]">
+                      <div className="text-xs text-slate-500">p-value</div>
+                      <div className="text-lg font-bold text-emerald-700">
                         {formatPValue(pearsonReg.pValue)}
                       </div>
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06] text-xs font-mono text-slate-200">
+                  <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4] text-xs font-mono text-slate-700">
                     Model: {metric2Col} = {pearsonReg.intercept.toFixed(2)}{" "}
                     {pearsonReg.slope >= 0 ? "+" : "−"} {Math.abs(pearsonReg.slope).toFixed(2)} ×{" "}
                     {metric1Col}
                   </div>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] space-y-3">
+                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-slate-100">3. Welch t-Test</h3>
+                    <div><h3 className="font-semibold text-slate-800">3. Welch t-Test</h3><p className="mt-0.5 text-xs text-slate-500">Membandingkan rata-rata X pada dua kelompok yang dipilih.</p></div>
                     {tTestResult && <SigBadge p={tTestResult.pValue} />}
                   </div>
 
@@ -864,7 +868,7 @@ export default function DashboardPage() {
                     <select
                       value={tTestGroupA}
                       onChange={(e) => setTTestGroupA(e.target.value)}
-                      className="p-2 rounded-lg bg-black/25 border border-white/[0.06] text-slate-200"
+                      className="p-2 rounded-lg bg-[#ebe7f3] border border-[#d5cfe4] text-slate-700"
                     >
                       {allGroups.map((g) => (
                         <option key={g} value={g}>
@@ -875,7 +879,7 @@ export default function DashboardPage() {
                     <select
                       value={tTestGroupB}
                       onChange={(e) => setTTestGroupB(e.target.value)}
-                      className="p-2 rounded-lg bg-black/25 border border-white/[0.06] text-slate-200"
+                      className="p-2 rounded-lg bg-[#ebe7f3] border border-[#d5cfe4] text-slate-700"
                     >
                       {allGroups.map((g) => (
                         <option key={g} value={g}>
@@ -886,20 +890,20 @@ export default function DashboardPage() {
                   </div>
 
                   {tTestResult && (
-                    <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06] space-y-1 text-xs">
-                      <div className="flex justify-between text-slate-300">
+                    <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4] space-y-1 text-xs">
+                      <div className="flex justify-between text-slate-600">
                         <span>Rata-rata A vs B:</span>
                         <span className="font-semibold">
                           {tTestResult.mean1.toFixed(2)} vs {tTestResult.mean2.toFixed(2)}
                         </span>
                       </div>
-                      <div className="flex justify-between text-slate-300">
+                      <div className="flex justify-between text-slate-600">
                         <span>t (df):</span>
                         <span className="font-mono">
                           t = {tTestResult.t.toFixed(4)} (df = {tTestResult.df.toFixed(0)})
                         </span>
                       </div>
-                      <div className="flex justify-between text-emerald-400 font-semibold">
+                      <div className="flex justify-between text-emerald-700 font-semibold">
                         <span>p-value:</span>
                         <span>{formatPValue(tTestResult.pValue)}</span>
                       </div>
@@ -907,9 +911,9 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] space-y-3">
+                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-slate-100">4. One-Way ANOVA</h3>
+                    <div><h3 className="font-semibold text-slate-800">4. One-Way ANOVA</h3><p className="mt-0.5 text-xs text-slate-500">Menguji apakah rata-rata X dan Y berbeda di antara semua kelompok.</p></div>
                     <SigBadge
                       p={Math.max(anovaM1.pValue, anovaM2.pValue)}
                       signLabel="H₀ Ditolak"
@@ -918,32 +922,32 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="space-y-2 text-xs">
-                    <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06] flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4] flex items-center justify-between">
                       <div>
-                        <div className="font-semibold text-slate-200">{metric1Col}</div>
-                        <div className="text-slate-400">
+                        <div className="font-semibold text-slate-700">{metric1Col}</div>
+                        <div className="text-slate-500">
                           F({anovaM1.df1}, {anovaM1.df2}) = {anovaM1.f.toFixed(4)} | η² ={" "}
                           {anovaM1.eta2.toFixed(4)}
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="mb-1 font-mono font-bold tabular-nums text-slate-100">
+                        <div className="mb-1 font-mono font-bold tabular-nums text-slate-800">
                           p {formatPValue(anovaM1.pValue)}
                         </div>
                         <SigBadge p={anovaM1.pValue} />
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-black/25 border border-white/[0.06] flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4] flex items-center justify-between">
                       <div>
-                        <div className="font-semibold text-slate-200">{metric2Col}</div>
-                        <div className="text-slate-400">
+                        <div className="font-semibold text-slate-700">{metric2Col}</div>
+                        <div className="text-slate-500">
                           F({anovaM2.df1}, {anovaM2.df2}) = {anovaM2.f.toFixed(4)} | η² ={" "}
                           {anovaM2.eta2.toFixed(4)}
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="mb-1 font-mono font-bold tabular-nums text-slate-100">
+                        <div className="mb-1 font-mono font-bold tabular-nums text-slate-800">
                           p {formatPValue(anovaM2.pValue)}
                         </div>
                         <SigBadge p={anovaM2.pValue} />
@@ -953,27 +957,28 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-2 p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] space-y-4">
+              <div className="lg:col-span-2 p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold text-slate-100">
+                      <h3 className="font-semibold text-slate-800">
                         5. Chi-Square (χ²)
                       </h3>
                       <SigBadge p={chiSquareResult.pValue} />
                     </div>
-                    <p className="font-mono text-xs tabular-nums text-slate-400">
+                    <p className="mt-0.5 text-xs text-slate-500">Menguji apakah ada hubungan antara kelompok dan kategori.</p>
+                    <p className="font-mono text-xs tabular-nums text-slate-500">
                       χ² = {chiSquareResult.chi2.toFixed(4)} | df = {chiSquareResult.dof} | p-value{" "}
                       {formatPValue(chiSquareResult.pValue)}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-400">Kategori:</span>
+                    <span className="text-slate-500">Kategori:</span>
                     <select
                       value={statusCol}
                       onChange={(e) => setStatusCol(e.target.value)}
-                      className="p-2 rounded-lg bg-black/25 border border-white/[0.06] text-slate-200"
+                      className="p-2 rounded-lg bg-[#ebe7f3] border border-[#d5cfe4] text-slate-700"
                     >
                       {categoricalCols.map((c) => (
                         <option key={c} value={c}>
@@ -985,10 +990,10 @@ export default function DashboardPage() {
                 </div>
 
                 {chiSquareResult.rowKeys.length > 0 && (
-                  <div className="max-h-80 overflow-auto rounded-xl border border-white/[0.06]">
+                  <div className="max-h-80 overflow-auto rounded-xl border border-[#d5cfe4]">
                     <table className="w-full text-xs text-left border-collapse">
-                      <thead className="sticky top-0 z-10 bg-[#0d1117]">
-                        <tr className="border-b border-white/[0.06] text-slate-400">
+                      <thead className="sticky top-0 z-10 bg-[#f3f0f8]">
+                        <tr className="border-b border-[#d5cfe4] text-slate-500">
                           <th className="py-2.5 px-3 font-medium">{groupCol}</th>
                           {chiSquareResult.colKeys.map((ck) => (
                             <th key={ck} className="py-2.5 px-3 font-medium text-right">
@@ -997,12 +1002,12 @@ export default function DashboardPage() {
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.05]">
+                      <tbody className="divide-y divide-[#ddd7ea]">
                         {chiSquareResult.rowKeys.map((rk, i) => (
-                          <tr key={rk} className="hover:bg-white/[0.03]">
-                            <td className="py-2.5 px-3 font-medium text-slate-200">{rk}</td>
+                          <tr key={rk} className="hover:bg-[#ebe7f3]">
+                            <td className="py-2.5 px-3 font-medium text-slate-700">{rk}</td>
                             {chiSquareResult.matrix[i].map((val, j) => (
-                              <td key={j} className="py-2.5 px-3 text-right font-mono text-slate-300">
+                              <td key={j} className="py-2.5 px-3 text-right font-mono text-slate-600">
                                 {val.toLocaleString("id-ID")}
                               </td>
                             ))}
@@ -1018,14 +1023,15 @@ export default function DashboardPage() {
 
           {activeTab === "dataset" && (
             <div className="space-y-6">
-              <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] space-y-3">
-                <h3 className="font-semibold text-slate-100">
+              <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+                <h3 className="font-semibold text-slate-800">
                   Statistik Deskriptif
                 </h3>
-                <div className="max-h-96 overflow-auto rounded-xl border border-white/[0.06]">
+<p className="mt-0.5 text-xs text-slate-500">Jumlah data, rata-rata, simpangan baku (SD), dan rentang nilai per kelompok.</p>
+                <div className="max-h-96 overflow-auto rounded-xl border border-[#d5cfe4]">
                   <table className="w-full text-xs text-left border-collapse">
-                    <thead className="sticky top-0 z-10 bg-[#0d1117]">
-                      <tr className="border-b border-white/[0.06] text-slate-400">
+                    <thead className="sticky top-0 z-10 bg-[#f3f0f8]">
+                      <tr className="border-b border-[#d5cfe4] text-slate-500">
                         <th className="py-2.5 px-3">Kelompok</th>
                         <th className="py-2.5 px-3 text-right">Jumlah (N)</th>
                         <th className="py-2.5 px-3 text-right">Mean {metric1Col}</th>
@@ -1036,23 +1042,23 @@ export default function DashboardPage() {
                         <th className="py-2.5 px-3 text-right">Min–Maks {metric2Col}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05]">
+                    <tbody className="divide-y divide-[#ddd7ea]">
                       {groupComparisonData.map((row) => (
-                        <tr key={row.fullGroup} className="hover:bg-white/[0.03]">
-                          <td className="py-2.5 px-3 font-medium text-slate-200">{row.fullGroup}</td>
+                        <tr key={row.fullGroup} className="hover:bg-[#ebe7f3]">
+                          <td className="py-2.5 px-3 font-medium text-slate-700">{row.fullGroup}</td>
                           <td className="py-2.5 px-3 text-right font-mono">{row.count}</td>
-                          <td className="py-2.5 px-3 text-right font-mono text-amber-300">
+                          <td className="py-2.5 px-3 text-right font-mono text-amber-700">
                             {row.mean1}
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono text-slate-400">{row.sd1}</td>
-                          <td className="py-2.5 px-3 text-right font-mono text-slate-300">
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-500">{row.sd1}</td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-600">
                             {row.min1} – {row.max1}
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono text-cyan-300">
+                          <td className="py-2.5 px-3 text-right font-mono text-cyan-700">
                             {row.mean2}
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono text-slate-400">{row.sd2}</td>
-                          <td className="py-2.5 px-3 text-right font-mono text-slate-300">
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-500">{row.sd2}</td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-600">
                             {row.min2} – {row.max2}
                           </td>
                         </tr>
@@ -1062,11 +1068,12 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#0d1117]/90 border border-white/[0.06] space-y-4">
+              <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-semibold text-slate-100">Pratinjau Data</h3>
-                    <p className="text-xs tabular-nums text-slate-400">
+                    <h3 className="font-semibold text-slate-800">Pratinjau Data</h3>
+<p className="mt-0.5 text-xs text-slate-500">Cuplikan data bersih. Gunakan pencarian untuk menyaring baris.</p>
+                    <p className="text-xs tabular-nums text-slate-500">
                       {searchQuery.trim()
                         ? `Ditemukan ${matchedCount.toLocaleString("id-ID")} baris cocok dari ${filteredRows.length.toLocaleString("id-ID")} baris`
                         : `Menampilkan sampel dari total ${filteredRows.length.toLocaleString("id-ID")} baris`}
@@ -1080,15 +1087,15 @@ export default function DashboardPage() {
                       placeholder="Cari data..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full sm:w-72 rounded-lg border border-white/[0.06] bg-black/25 py-1.5 pl-8 pr-3 text-xs text-slate-200 transition focus:border-cyan-500 focus:outline-none"
+                      className="w-full sm:w-72 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] py-1.5 pl-8 pr-3 text-xs text-slate-700 transition focus:border-cyan-500 focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="max-h-[28rem] overflow-auto rounded-xl border border-white/[0.06]">
+                <div className="max-h-[28rem] overflow-auto rounded-xl border border-[#d5cfe4]">
                   <table className="w-full text-xs text-left border-collapse">
-                    <thead className="sticky top-0 z-10 bg-[#0d1117]">
-                      <tr className="border-b border-white/[0.06] text-slate-400">
+                    <thead className="sticky top-0 z-10 bg-[#f3f0f8]">
+                      <tr className="border-b border-[#d5cfe4] text-slate-500">
                         {previewRows[0] &&
                           Object.keys(previewRows[0]).map((col) => (
                             <th key={col} className="py-2.5 px-3 font-medium whitespace-nowrap">
@@ -1097,11 +1104,11 @@ export default function DashboardPage() {
                           ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05]">
+                    <tbody className="divide-y divide-[#ddd7ea]">
                       {previewRows.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-white/[0.03]">
+                        <tr key={idx} className="hover:bg-[#ebe7f3]">
                           {Object.values(row).map((val, j) => (
-                            <td key={j} className="py-2 px-3 whitespace-nowrap font-mono tabular-nums text-slate-300">
+                            <td key={j} className="py-2 px-3 whitespace-nowrap font-mono tabular-nums text-slate-600">
                               {val === null ? "-" : String(val)}
                             </td>
                           ))}
