@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
 @layer base {
   body {
-    background-color: #faf7ff;
-    color: #334155;
+    background-color: #07090e;
+    color: #f1f5f9;
+  }
+
+  .font-mono,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
