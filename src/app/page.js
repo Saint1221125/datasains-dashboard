@@ -362,48 +362,37 @@ export default function DashboardPage() {
     () => computeOneWayAnova(filteredRows, groupCol, metric2Col),
     [filteredRows, groupCol, metric2Col]
   );
-  // Analisis singkat otomatis dari data yang sedang ditampilkan
+  // Analisis singkat otomatis untuk tiap grafik
   const insights = useMemo(() => {
-    const out = [];
-    const peakOf = (hourly, label) => {
+    const peak = (hourly, label) => {
       const pts = hourly.chartData
         .map((row) => {
           const vals = hourly.groups.map((g) => row[g]).filter((v) => typeof v === "number");
-          return vals.length ? { t: row.timeLabel, v: vals.reduce((a, b) => a + b, 0) / vals.length } : null;
+          return vals.length ? { t: row.timeLabel, v: vals.reduce((x, y) => x + y, 0) / vals.length } : null;
         })
         .filter(Boolean);
-      if (pts.length < 2) return;
-      const hi = pts.reduce((a, b) => (b.v > a.v ? b : a));
-      const lo = pts.reduce((a, b) => (b.v < a.v ? b : a));
-      out.push({
-        title: `Tren ${label}`,
-        text: `Tertinggi sekitar pukul ${hi.t} (${hi.v.toFixed(2)}) dan terendah pukul ${lo.t} (${lo.v.toFixed(2)}), selisih ${(hi.v - lo.v).toFixed(2)}.`,
-      });
+      if (pts.length < 2) return "";
+      const hi = pts.reduce((x, y) => (y.v > x.v ? y : x));
+      const lo = pts.reduce((x, y) => (y.v < x.v ? y : x));
+      return `${label} tertinggi sekitar pukul ${hi.t} (${hi.v.toFixed(2)}) dan terendah pukul ${lo.t} (${lo.v.toFixed(2)}), selisih ${(hi.v - lo.v).toFixed(2)}.`;
     };
-    peakOf(hourlyM1, metric1Col);
-    if (metric2Col !== metric1Col) peakOf(hourlyM2, metric2Col);
 
+    let regresi = "";
     const r = pearsonReg.r;
     if (Number.isFinite(r) && metric1Col !== metric2Col) {
-      const a = Math.abs(r);
-      const kekuatan = a >= 0.7 ? "kuat" : a >= 0.4 ? "sedang" : "lemah";
-      const arah = r >= 0 ? "searah" : "berlawanan arah";
-      out.push({
-        title: "Hubungan X dan Y",
-        text: `Korelasi ${kekuatan} dan ${arah} (r = ${r.toFixed(2)}). Setiap kenaikan 1 pada ${metric1Col} diikuti perubahan ${pearsonReg.slope.toFixed(2)} pada ${metric2Col}; ${(pearsonReg.r2 * 100).toFixed(1)}% variasi terjelaskan.`,
-      });
+      const ar = Math.abs(r);
+      const kuat = ar >= 0.7 ? "kuat" : ar >= 0.4 ? "sedang" : "lemah";
+      regresi = `Korelasi ${kuat} dan ${r >= 0 ? "searah" : "berlawanan arah"} (r = ${r.toFixed(2)}). Tiap kenaikan 1 pada ${metric1Col} diikuti perubahan ${pearsonReg.slope.toFixed(2)} pada ${metric2Col}; ${(pearsonReg.r2 * 100).toFixed(1)}% variasi terjelaskan.`;
     }
 
+    let kelompok = "";
     if (groupComparisonData.length >= 2) {
-      const hi = groupComparisonData.reduce((a, b) => (b.mean1 > a.mean1 ? b : a));
-      const lo = groupComparisonData.reduce((a, b) => (b.mean1 < a.mean1 ? b : a));
-      const beda = anovaM1.pValue < 0.05 ? "perbedaannya signifikan" : "perbedaannya tidak signifikan";
-      out.push({
-        title: "Antar kelompok",
-        text: `Rata-rata ${metric1Col} tertinggi di ${hi.group} (${hi.mean1}) dan terendah di ${lo.group} (${lo.mean1}); ${beda} (ANOVA).`,
-      });
+      const hi = groupComparisonData.reduce((x, y) => (y.mean1 > x.mean1 ? y : x));
+      const lo = groupComparisonData.reduce((x, y) => (y.mean1 < x.mean1 ? y : x));
+      kelompok = `Rata-rata ${metric1Col} tertinggi di ${hi.group} (${hi.mean1}) dan terendah di ${lo.group} (${lo.mean1}); perbedaannya ${anovaM1.pValue < 0.05 ? "signifikan" : "tidak signifikan"} (ANOVA).`;
     }
-    return out;
+
+    return { tren1: peak(hourlyM1, metric1Col), tren2: peak(hourlyM2, metric2Col), regresi, kelompok };
   }, [hourlyM1, hourlyM2, metric1Col, metric2Col, pearsonReg, groupComparisonData, anovaM1]);
 
   const tTestResult = useMemo(() => {
@@ -673,21 +662,6 @@ export default function DashboardPage() {
 
           {activeTab === "visualisasi" && (
             <div className="space-y-6">
-              {insights.length > 0 && (
-                <div className="rounded-xl border border-[#d5cfe4] bg-[#f3f0f8] p-6">
-                  <h2 className="mb-4 text-base font-semibold text-slate-800">Analisis Singkat</h2>
-                  <ul className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-4">
-                    {insights.map((it) => (
-                      <li key={it.title} className="border-l-2 border-violet-300 pl-3">
-                        <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          {it.title}
-                        </div>
-                        <p className="mt-1 text-sm leading-relaxed text-slate-700">{it.text}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
@@ -718,6 +692,12 @@ export default function DashboardPage() {
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
+                  {insights.tren1 && (
+                    <p className="mt-4 border-t border-[#d5cfe4] pt-3 text-sm leading-relaxed text-slate-600">
+                      <span className="font-semibold text-slate-800">Analisis: </span>
+                      {insights.tren1}
+                    </p>
+                  )}
                 </div>
 
                 <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
@@ -781,6 +761,12 @@ export default function DashboardPage() {
                       </ScatterChart>
                     </ResponsiveContainer>
                   </div>
+                  {insights.regresi && (
+                    <p className="mt-4 border-t border-[#d5cfe4] pt-3 text-sm leading-relaxed text-slate-600">
+                      <span className="font-semibold text-slate-800">Analisis: </span>
+                      {insights.regresi}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -813,6 +799,12 @@ export default function DashboardPage() {
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
+                  {insights.tren2 && (
+                    <p className="mt-4 border-t border-[#d5cfe4] pt-3 text-sm leading-relaxed text-slate-600">
+                      <span className="font-semibold text-slate-800">Analisis: </span>
+                      {insights.tren2}
+                    </p>
+                  )}
                 </div>
 
                 <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
@@ -847,6 +839,12 @@ export default function DashboardPage() {
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
+                  {insights.kelompok && (
+                    <p className="mt-4 border-t border-[#d5cfe4] pt-3 text-sm leading-relaxed text-slate-600">
+                      <span className="font-semibold text-slate-800">Analisis: </span>
+                      {insights.kelompok}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
