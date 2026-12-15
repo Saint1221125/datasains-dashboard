@@ -419,7 +419,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[#e6e2ef] text-slate-800 pb-16">
       <header className="sticky top-0 z-30 h-14 border-b border-[#d5cfe4] bg-[#e6e2ef]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-6">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/15 text-cyan-700">
               <Activity className="h-4 w-4" />
@@ -489,8 +489,8 @@ export default function DashboardPage() {
           </div>
         </main>
       ) : (
-        <main className="mx-auto max-w-7xl space-y-6 px-6 pt-6">
-          <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-[#d5cfe4] bg-[#f3f0f8] px-5 py-3">
+        <main className="mx-auto max-w-7xl space-y-4 px-4 pt-4 sm:space-y-6 sm:px-6 sm:pt-6">
+          <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-[#d5cfe4] bg-[#f3f0f8] px-4 py-3 sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
               <Filter className="h-3.5 w-3.5 text-cyan-700" />
               {allGroups.map((grp, i) => {
@@ -516,7 +516,7 @@ export default function DashboardPage() {
               })}
             </div>
 
-            <div className="ml-auto flex flex-wrap items-center gap-2 text-xs">
+            <div className="flex w-full flex-wrap items-center gap-2 text-xs sm:ml-auto sm:w-auto">
               <label className="inline-flex cursor-pointer select-none items-center gap-2 rounded-lg border border-[#d5cfe4] bg-[#ebe7f3] px-3 py-1.5 transition hover:border-[#b9b0d0]">
                 <input
                   type="checkbox"
@@ -559,18 +559,18 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <span>TOTAL OBSERVASI BERSIH</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10">
                   <Sparkles className="w-4 h-4 text-emerald-700" />
                 </span>
               </div>
-              <div className="font-mono text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
+              <div className="font-mono text-xl sm:text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
                 {filteredRows.length.toLocaleString("id-ID")}
               </div>
-              <div className="flex items-center justify-between text-xs text-slate-500">
+              <div className="flex flex-col items-start gap-1 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
                 <span>Dari {rawRows.length.toLocaleString("id-ID")} baris mentah</span>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
                   {selectedGroups.length} Kelompok
@@ -578,18 +578,18 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+            <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between gap-2 text-slate-500 text-xs font-medium">
-                <span className="truncate">RATA-RATA {metric1Col.toUpperCase()}</span>
+                <span className="min-w-0 break-all sm:truncate">RATA-RATA {metric1Col.toUpperCase()}</span>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10">
                   <Thermometer className="w-4 h-4 text-amber-400" />
                 </span>
               </div>
-              <div className="font-mono text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
+              <div className="font-mono text-xl sm:text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
                 {summaryM1.mean.toFixed(2)}
                 {metric1Col.toLowerCase().includes("suhu") ? " °C" : ""}
               </div>
-              <div className="flex items-center justify-between text-xs tabular-nums text-slate-500">
+              <div className="flex flex-col items-start gap-1 text-xs tabular-nums text-slate-500 sm:flex-row sm:items-center sm:justify-between">
                 <span>
                   Min: {summaryM1.min.toFixed(1)} | Maks: {summaryM1.max.toFixed(1)}
                 </span>
@@ -597,18 +597,18 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+            <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between gap-2 text-slate-500 text-xs font-medium">
-                <span className="truncate">RATA-RATA {metric2Col.toUpperCase()}</span>
+                <span className="min-w-0 break-all sm:truncate">RATA-RATA {metric2Col.toUpperCase()}</span>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10">
                   <Droplets className="w-4 h-4 text-cyan-700" />
                 </span>
               </div>
-              <div className="font-mono text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
+              <div className="font-mono text-xl sm:text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
                 {summaryM2.mean.toFixed(2)}
                 {metric2Col.toLowerCase().includes("kelembap") ? "%" : ""}
               </div>
-              <div className="flex items-center justify-between text-xs tabular-nums text-slate-500">
+              <div className="flex flex-col items-start gap-1 text-xs tabular-nums text-slate-500 sm:flex-row sm:items-center sm:justify-between">
                 <span>
                   Min: {summaryM2.min.toFixed(1)} | Maks: {summaryM2.max.toFixed(1)}
                 </span>
@@ -616,17 +616,17 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
+            <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <span>KORELASI PEARSON (r)</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-500/30 bg-violet-500/10">
                   <TrendingUp className="w-4 h-4 text-violet-700" />
                 </span>
               </div>
-              <div className="font-mono text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
+              <div className="font-mono text-xl sm:text-3xl font-bold text-slate-800 tracking-tight tabular-nums">
                 {pearsonReg.r.toFixed(4)}
               </div>
-              <div className="flex items-center justify-between text-xs tabular-nums text-slate-500">
+              <div className="flex flex-col items-start gap-1 text-xs tabular-nums text-slate-500 sm:flex-row sm:items-center sm:justify-between">
                 <span>R² ={(pearsonReg.r2 * 100).toFixed(1)}%</span>
                 <span className="px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-700 border border-violet-500/20">
                   {Math.abs(pearsonReg.r) >= 0.5 ? "Korelasi Kuat" : "Korelasi Sedang"}
@@ -635,7 +635,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <div className="flex items-center gap-2 border-b border-[#d5cfe4] pb-px overflow-x-auto">
+          <div className="grid grid-cols-3 gap-1 border-b border-[#d5cfe4] pb-px sm:flex sm:items-center sm:gap-2">
             {[
               { id: "visualisasi", label: "Visualisasi", icon: BarChart3 },
               { id: "statistik", label: "Uji Statistik", icon: FlaskConical },
@@ -647,7 +647,7 @@ export default function DashboardPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-medium border-b-2 sm:gap-2 sm:px-4 sm:text-sm transition whitespace-nowrap cursor-pointer ${
                     active
                       ? "border-cyan-400 text-cyan-700"
                       : "border-transparent text-slate-500 hover:text-slate-800"
@@ -662,15 +662,15 @@ export default function DashboardPage() {
 
           {activeTab === "visualisasi" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
                     <h2 className="text-base font-semibold text-slate-800">
                       Tren {metric1Col} per Jam
                     </h2>
 <p className="mt-0.5 text-xs text-slate-500">Rata-rata tiap jam per kelompok, untuk melihat pola harian.</p>
                   </div>
-                  <div className="h-80">
+                  <div className="h-64 sm:h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={hourlyM1.chartData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#d5cfe4" />
@@ -700,7 +700,7 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
+                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
                     <h2 className="text-base font-semibold text-slate-800">
                       Regresi {metric1Col} vs {metric2Col}
@@ -716,7 +716,7 @@ export default function DashboardPage() {
                       </code>
                     </div>
                   </div>
-                  <div className="h-80">
+                  <div className="h-64 sm:h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <ScatterChart margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#d5cfe4" />
@@ -770,15 +770,15 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4">
                     <h2 className="text-base font-semibold text-slate-800">
                       Tren {metric2Col} per Jam
                     </h2>
 <p className="mt-0.5 text-xs text-slate-500">Rata-rata tiap jam per kelompok, untuk melihat pola harian.</p>
                   </div>
-                  <div className="h-80">
+                  <div className="h-64 sm:h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={hourlyM2.chartData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#d5cfe4" />
@@ -807,7 +807,7 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
+                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4]">
                   <div className="mb-4 flex items-start justify-between gap-2">
                     <div>
                       <h2 className="text-base font-semibold text-slate-800">Rata-Rata per Kelompok</h2>
@@ -815,7 +815,7 @@ export default function DashboardPage() {
                     </div>
                     <SigBadge p={anovaM1.pValue} />
                   </div>
-                  <div className="h-80">
+                  <div className="h-64 sm:h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={groupComparisonData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#d5cfe4" />
@@ -852,9 +852,9 @@ export default function DashboardPage() {
 
           {activeTab === "statistik" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
-                  <div className="flex items-center justify-between">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><h3 className="font-semibold text-slate-800">1. Normalitas (Kolmogorov-Smirnov)</h3><p className="mt-0.5 text-xs text-slate-500">Menguji apakah data berdistribusi normal. p &lt; 0,05 berarti tidak normal.</p></div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#ddd7ea] text-slate-600">
                       α = 0,05
@@ -883,8 +883,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><h3 className="font-semibold text-slate-800">
                       2. Korelasi Pearson &amp; Regresi
                     </h3><p className="mt-0.5 text-xs text-slate-500">Mengukur kekuatan hubungan linear X dan Y, dari −1 sampai 1.</p></div>
@@ -893,17 +893,17 @@ export default function DashboardPage() {
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4]">
                       <div className="text-xs text-slate-500">Koefisien r</div>
-                      <div className="text-lg font-bold text-cyan-700">{pearsonReg.r.toFixed(4)}</div>
+                      <div className="whitespace-nowrap text-base font-bold sm:text-lg text-cyan-700">{pearsonReg.r.toFixed(4)}</div>
                     </div>
                     <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4]">
                       <div className="text-xs text-slate-500">Determinasi R²</div>
-                      <div className="text-lg font-bold text-slate-800">
+                      <div className="whitespace-nowrap text-base font-bold sm:text-lg text-slate-800">
                         {(pearsonReg.r2 * 100).toFixed(2)}%
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-[#ebe7f3] border border-[#d5cfe4]">
                       <div className="text-xs text-slate-500">p-value</div>
-                      <div className="text-lg font-bold text-emerald-700">
+                      <div className="whitespace-nowrap text-base font-bold sm:text-lg text-emerald-700">
                         {formatPValue(pearsonReg.pValue)}
                       </div>
                     </div>
@@ -915,8 +915,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><h3 className="font-semibold text-slate-800">3. Welch t-Test</h3><p className="mt-0.5 text-xs text-slate-500">Membandingkan rata-rata X pada dua kelompok yang dipilih.</p></div>
                     {tTestResult && <SigBadge p={tTestResult.pValue} />}
                   </div>
@@ -968,8 +968,8 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><h3 className="font-semibold text-slate-800">4. One-Way ANOVA</h3><p className="mt-0.5 text-xs text-slate-500">Menguji apakah rata-rata X dan Y berbeda di antara semua kelompok.</p></div>
                     <SigBadge
                       p={Math.max(anovaM1.pValue, anovaM2.pValue)}
@@ -1014,7 +1014,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-2 p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-4">
+              <div className="lg:col-span-2 p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -1080,7 +1080,7 @@ export default function DashboardPage() {
 
           {activeTab === "dataset" && (
             <div className="space-y-6">
-              <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
+              <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-3">
                 <h3 className="font-semibold text-slate-800">
                   Statistik Deskriptif
                 </h3>
@@ -1125,7 +1125,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-4">
+              <div className="p-4 sm:p-6 rounded-xl bg-[#f3f0f8] border border-[#d5cfe4] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-slate-800">Pratinjau Data</h3>
